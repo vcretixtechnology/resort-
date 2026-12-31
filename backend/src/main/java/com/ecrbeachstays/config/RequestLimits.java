@@ -7,14 +7,20 @@ import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
 
 /**
  * Keeps one visitor from slowing the service down for everyone: too many requests are refused, and so are large bodies, which
@@ -27,6 +33,11 @@ class RequestLimits extends OncePerRequestFilter {
     private static final int POSTS_WITHOUT_LOGIN = 30, ALL = 600; // per minute and address
     private final ConcurrentHashMap<String, AtomicInteger> hits = new ConcurrentHashMap<>();
     private volatile long minute;
+    private final String siteKeyHash;
+
+    RequestLimits(@Value("${app.site-key-hash}") String siteKeyHash) {
+        this.siteKeyHash = siteKeyHash;
+    }
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest r) {
@@ -41,7 +52,7 @@ class RequestLimits extends OncePerRequestFilter {
             minute = now;
             hits.clear();
         }
-        String who = req.getRemoteAddr();
+        String who = visitor(req);
         // Razorpay reports many payments from the same few addresses: never refuse those
         boolean webhook = req.getRequestURI().startsWith("/api/webhooks/");
         boolean open = "POST".equals(req.getMethod()) && req.getRequestURI().startsWith("/api/public/");
@@ -54,6 +65,25 @@ class RequestLimits extends OncePerRequestFilter {
             return;
         }
         chain.doFilter(req.getContentLengthLong() < 0 ? new Limited(req) : req, res);
+    }
+
+    /**
+     * Every visitor of the website comes through its Worker (cloudflare/site.js), which names the real address and proves itself
+     * with a key. Only the SHA-256 of that key is known here.
+     */
+    private String visitor(HttpServletRequest req) {
+        String key = req.getHeader("X-Site-Key"), address = req.getHeader("X-Visitor");
+        boolean ours = !siteKeyHash.isBlank() && key != null && address != null && !address.isBlank()
+                && MessageDigest.isEqual(siteKeyHash.getBytes(UTF_8), sha256(key).getBytes(UTF_8));
+        return ours ? address : req.getRemoteAddr();
+    }
+
+    static String sha256(String text) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text.getBytes(UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e); // every Java has it
+        }
     }
 
     private boolean over(String key, int limit) {

@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** One visitor cannot fill the memory or keep the service busy for everyone else. */
 class RequestLimitsTest {
-    private final RequestLimits limits = new RequestLimits();
+    private final RequestLimits limits = new RequestLimits(RequestLimits.sha256("the key"));
 
     private int send(String method, String path, String from, byte[] body) throws Exception {
         MockHttpServletRequest req = new MockHttpServletRequest(method, path);
@@ -21,6 +21,25 @@ class RequestLimitsTest {
         MockHttpServletResponse res = new MockHttpServletResponse();
         limits.doFilter(req, res, (a, b) -> a.getInputStream().readAllBytes());
         return res.getStatus();
+    }
+
+    private int visit(String visitor, String key) throws Exception {
+        MockHttpServletRequest req = new MockHttpServletRequest("POST", "/api/public/quote");
+        req.setRemoteAddr("5.5.5.5"); // the Worker of the website, the same for everybody
+        req.addHeader("X-Visitor", visitor);
+        req.addHeader("X-Site-Key", key);
+        MockHttpServletResponse res = new MockHttpServletResponse();
+        limits.doFilter(req, res, (a, b) -> { });
+        return res.getStatus();
+    }
+
+    @Test
+    void visitorsOfTheWebsiteAreCountedOneByOneButOnlyWithTheKey() throws Exception {
+        for (int i = 0; i < 30; i++) assertThat(visit("6.6.6.6", "the key")).isEqualTo(200);
+        assertThat(visit("6.6.6.6", "the key")).isEqualTo(429);
+        assertThat(visit("7.7.7.7", "the key")).isEqualTo(200);
+        for (int i = 0; i < 30; i++) assertThat(visit("8.8.8." + i, "a guess")).isEqualTo(200);
+        assertThat(visit("9.9.9.9", "a guess")).isEqualTo(429); // a made-up address does not help
     }
 
     @Test

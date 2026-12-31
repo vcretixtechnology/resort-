@@ -11,17 +11,42 @@ export default {
       return play(request, env, ctx, url, film);
     return env.ASSETS.fetch(request);
   },
+  /** A free server falls asleep after 15 minutes without a visitor. This looks in on it, so that no guest has to wait. */
+  async scheduled(event, env) {
+    if (env.API_URL)
+      await fetch(env.API_URL + "/actuator/health/liveness", {
+        signal: AbortSignal.timeout(90000),
+      }).catch((error) => console.error("The backend sleeps", error));
+  },
 };
 
 /** Whatever happens to the backend, the website gets an answer it can show. */
 async function backend(request, env) {
-  if (!env.API)
+  if (!env.API_URL)
     return problem(
       "NOT_OPEN",
       "Online booking is not open yet. Please call or WhatsApp us on 97899 40301 to book.",
     );
+  const { pathname, search } = new URL(request.url);
+  const headers = new Headers(request.headers);
+  // The backend only believes this address together with the key
+  headers.set("X-Visitor", request.headers.get("CF-Connecting-IP") || "");
+  headers.set("X-Site-Key", env.SITE_KEY || "");
   try {
-    return await env.API.fetch(request);
+    const answer = await fetch(env.API_URL + pathname + search, {
+      method: request.method,
+      headers,
+      body: request.body,
+      redirect: "manual",
+      signal: AbortSignal.timeout(42000), // the website itself waits 45 seconds
+    });
+    // An error page of the host, not of the backend: it is starting
+    if (
+      answer.status >= 502 &&
+      !answer.headers.get("Content-Type")?.includes("json")
+    )
+      throw new Error("The host answers " + answer.status);
+    return answer;
   } catch (error) {
     console.error("The backend did not answer", error);
     return problem(
