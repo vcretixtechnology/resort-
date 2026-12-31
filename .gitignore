@@ -1,0 +1,28 @@
+node_modules/
+out/
+.next/
+.env*
+!.env.example
+*.log
+/archive/
+/ui/
+/cleaned/
+/media-source/
+/all-videos/
+/home video/
+/test-results/
+/backend/target/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+!.env.production
+.dev.vars*
+.wrangler/
+/cloudflare/films.json
+/.vscode/
+/.github/modernize/
+/38.zip
+# Older pictures and drafts that the website does not use
+/public/media/*/images/
+/public/media/homepage-previews/
+/public/design/palms/
