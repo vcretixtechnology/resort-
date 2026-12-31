@@ -42,6 +42,10 @@ html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
+/* Razorpay's window is made for light pages: without this the browser paints everything behind it white */
+iframe.razorpay-checkout-frame {
+  color-scheme: light;
+}
 * {
   box-sizing: border-box;
 }
