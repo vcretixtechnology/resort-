@@ -38,6 +38,12 @@ export default function Layout({ children }) {
       suppressHydrationWarning
     >
       <head>
+        {/* A script that fails while the page opens (seconds after an update, or a weak connection): load the page once more */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `addEventListener('error',e=>{try{if(e.target.tagName!=='SCRIPT'||!e.target.src.includes('/_next/')||document.readyState==='complete'||Date.now()-sessionStorage.getItem('again')<60000)return;sessionStorage.setItem('again',Date.now());setTimeout(()=>location.reload(),2500)}catch{}},true)`,
+          }}
+        />
         {/* The content comes in over the film when the home page is opened or loaded again (villas.css) */}
         <script
           dangerouslySetInnerHTML={{
