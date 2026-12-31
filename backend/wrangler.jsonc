@@ -22,5 +22,8 @@
   ],
   "durable_objects": { "bindings": [{ "name": "BACKEND", "class_name": "Backend" }] },
   "exports": { "Backend": { "type": "durable-object", "storage": "sqlite" } },
-  "vars": { "FRONTEND_URL": "https://ecr-beach-stays.vcretixtechnology.workers.dev" }
+  "vars": {
+    "FRONTEND_URL": "https://ecrbeachstays.in",
+    "CORS_ORIGINS": "https://ecrbeachstays.in,https://ecr-beach-stays.vcretixtechnology.workers.dev"
+  }
 }
