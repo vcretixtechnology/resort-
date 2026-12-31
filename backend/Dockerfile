@@ -1,0 +1,16 @@
+# The image Cloudflare builds and runs (wrangler.jsonc).
+FROM eclipse-temurin:21-jdk AS build
+WORKDIR /app
+COPY .mvn .mvn
+COPY mvnw pom.xml ./
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw && ./mvnw -q -B dependency:go-offline
+COPY src src
+RUN ./mvnw -q -B package -DskipTests
+
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+RUN useradd --system app
+USER app
+COPY --from=build /app/target/backend-*.jar app.jar
+# Half of the memory for data leaves room for Java itself. Out of memory means a clean new start, not a backend that hangs.
+CMD ["java", "-XX:MaxRAMPercentage=50", "-Xss512k", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-XX:+ExitOnOutOfMemoryError", "-jar", "app.jar"]

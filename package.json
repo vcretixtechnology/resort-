@@ -1,0 +1,42 @@
+{
+  "name": "ecr-beach-stays",
+  "version": "1.0.0",
+  "description": "ECR Beach Stays website and property gallery",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/qa.cjs",
+    "test:booking": "node tests/booking.cjs",
+    "test:account": "node tests/account.cjs",
+    "test:admin": "node tests/admin.cjs",
+    "test:chat": "node tests/chat.cjs",
+    "test:pages": "node tests/pages.cjs",
+    "test:films": "node tests/films.cjs",
+    "test:gallery": "node tests/gallery.cjs",
+    "check:media": "node scripts/check-media.mjs",
+    "prepare:media": "node scripts/prepare-media.mjs",
+    "dev": "node server.js --dev",
+    "build": "next build --webpack",
+    "build:cloudflare": "next build --webpack && node scripts/cloudflare.mjs",
+    "build:local": "node scripts/build-local.mjs",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.2",
+    "@fontsource-variable/inter-tight": "^6.0.1",
+    "@supabase/auth-js": "^2.121.0",
+    "lucide-react": "^1.96.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "serve-handler": "^6.1.6"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "web-vitals": "^6.2.3"
+  },
+  "private": true
+}

@@ -1,0 +1,26 @@
+{
+  // The Spring Boot backend on Cloudflare: one container in Western Europe, next to the database in Ireland, and a Worker in front of it.
+  // Needs the Workers Paid plan. See ../cloudflare/README.md.
+  "$schema": "https://unpkg.com/wrangler@4.177.0/config-schema.json",
+  "name": "ecr-beach-stays-api",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false, // only the website's Worker talks to it
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["* * * * *"] }, // looks every minute whether the backend is well, and starts it if not
+  "containers": [
+    {
+      "class_name": "Backend",
+      "image": "./Dockerfile",
+      "instance_type": "basic", // a quarter of a processor, 1 GB of memory
+      "scheduling_policy": "default", // an update replaces the running backend by itself
+      "max_instances": 1,
+      "constraints": { "regions": ["WEUR"] },
+      "rollout_active_grace_period": 30
+    }
+  ],
+  "durable_objects": { "bindings": [{ "name": "BACKEND", "class_name": "Backend" }] },
+  "exports": { "Backend": { "type": "durable-object", "storage": "sqlite" } },
+  "vars": { "FRONTEND_URL": "https://ecr-beach-stays.vcretixtechnology.workers.dev" }
+}

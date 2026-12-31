@@ -1,0 +1,224 @@
+/* ---------- The gallery: a row of names, and three columns of photos and films in their own shapes ---------- */
+.gallery {
+  padding-top: clamp(20px, 2.4vw, 48px);
+}
+.gallery h1 {
+  font-size: clamp(40px, 5.8vw, 126px);
+}
+.gallery > p {
+  margin: 0 0 18px;
+}
+.choices {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 26px 0 18px;
+}
+.choices > div {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.choices div button {
+  flex: none;
+  min-width: 145px;
+  min-height: 46px;
+  padding: 8px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.choices div button:not([aria-pressed="true"]):hover {
+  background: var(--veil);
+}
+.choices div [aria-pressed="true"] {
+  border-color: var(--white);
+  background: var(--white);
+  color: var(--ink);
+}
+.choices div button:focus-visible {
+  outline-offset: -3px;
+}
+.choices > button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 46px;
+}
+.choices > button:first-child {
+  margin-left: -12px;
+}
+.choices > button:disabled {
+  opacity: 0.25;
+}
+.wall {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  min-height: 100svh;
+}
+.wall > div {
+  display: grid;
+  flex: 1;
+  gap: 24px;
+  min-width: 0;
+}
+.wall button {
+  position: relative;
+  display: block;
+  width: 100%;
+  border: var(--edge) solid var(--white);
+  border-radius: var(--round);
+  background: var(--field);
+  overflow: hidden;
+}
+.wall :is(img, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wall svg {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 0 1px #000);
+}
+/* The name comes with the pointer, over the darkened picture */
+.wall span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 18px 20px;
+  background: #00000073;
+  line-height: 1.35;
+  text-align: left;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.wall strong {
+  font-size: 1.12em;
+}
+.wall button:focus-visible span {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .wall button:hover span {
+    opacity: 1;
+  }
+}
+
+/* One of them over the whole screen */
+.viewer {
+  width: 100vw;
+  max-width: none;
+  height: 100svh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: hidden;
+  --side: 90px;
+  --under: 150px;
+}
+.viewer::backdrop {
+  background: #000000e0;
+}
+.viewer[open] {
+  display: grid;
+  grid-template-columns: var(--side) 1fr var(--side);
+  align-items: center;
+}
+.viewer > button:not(.close) {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin: auto;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+}
+.viewer > button:not(.close):hover {
+  background: var(--white);
+  color: var(--ink);
+}
+.viewer figure {
+  display: grid;
+  justify-items: center;
+}
+.big {
+  width: min(100vw - 2 * var(--side), (100svh - var(--under)) * var(--shape));
+  aspect-ratio: var(--shape);
+  border: var(--edge) solid var(--white);
+  border-radius: var(--round);
+  background: center / cover;
+  overflow: hidden;
+}
+.big :is(img, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.viewer figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 18px;
+  text-align: center;
+}
+.viewer figcaption strong {
+  font: 600 clamp(20px, 1.5vw, 28px) / 1.3 var(--display);
+  font-variation-settings: var(--small-cut);
+}
+.viewer figcaption .line {
+  margin: 0 0 0 18px;
+}
+@media (max-width: 900px) {
+  .wall,
+  .wall > div {
+    gap: 12px;
+  }
+  .wall svg {
+    top: 10px;
+    right: 10px;
+    width: 20px;
+    height: 20px;
+  }
+  .choices > button {
+    display: none;
+  }
+  .choices {
+    margin-right: calc(var(--pad) * -1);
+  }
+  .choices div button {
+    min-width: 0;
+  }
+  /* The buttons stand under the picture */
+  .viewer {
+    --side: 14px;
+    --under: 262px;
+  }
+  .viewer[open] {
+    grid-template-columns: 1fr 1fr;
+    align-content: center;
+    gap: 14px;
+  }
+  .viewer figure {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+  .viewer > button:not(.close) {
+    width: 52px;
+    height: 52px;
+    margin: 0 0 0 auto;
+  }
+  .viewer > button:nth-of-type(2):not(.close) {
+    margin: 0 auto 0 0;
+  }
+}

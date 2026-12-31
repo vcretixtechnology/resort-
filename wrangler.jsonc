@@ -1,0 +1,20 @@
+{
+  // The website on Cloudflare: the built pages in out/ and a small Worker for films and the way to the backend.
+  // Cloudflare builds and publishes it after every push to main. See cloudflare/README.md.
+  "$schema": "https://unpkg.com/wrangler@4.177.0/config-schema.json",
+  "name": "ecr-beach-stays",
+  "main": "cloudflare/site.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/media/*.mp4"]
+  }
+  // Once the backend runs (backend/wrangler.jsonc), connect it by adding this line and pushing:
+  // , "services": [{ "binding": "API", "service": "ecr-beach-stays-api" }]
+}

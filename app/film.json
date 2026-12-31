@@ -1,0 +1,178 @@
+{
+  "seconds": 59.15,
+  "from": "home video/1798530883548070",
+  "down": [
+    [0, 0.2],
+    [6.9417, 0.42],
+    [13.4, 0.42],
+    [19.2583, 0.42],
+    [24.4, 0.26],
+    [29.55, 0.56],
+    [35.3083, 0.4],
+    [40.2833, 0.72],
+    [44.5667, 0.38],
+    [49.575, 0.48],
+    [54.8917, 0.32]
+  ],
+  "villas": {
+    "white-villa": [
+      {
+        "from": "all-videos/full-walkthroughs__white-villa-original",
+        "start": 16.5,
+        "seconds": 4.2,
+        "down": 0.4
+      },
+      {
+        "from": "all-videos/full-walkthroughs__white-villa-original",
+        "start": 5.4,
+        "seconds": 3.4,
+        "down": 0.32,
+        "slow": 1.7
+      },
+      {
+        "from": "all-videos/full-walkthroughs__white-villa-original",
+        "start": 9.4,
+        "seconds": 3.2,
+        "down": 0.28,
+        "slow": 1.6
+      }
+    ],
+    "anu-garden": [
+      {
+        "from": "home video/1798530883548070",
+        "start": 19.3,
+        "seconds": 4.9,
+        "down": 0.42
+      },
+      {
+        "photo": "Anu garden/Edited/IMG_6941.png",
+        "camera": [
+          [-3, 9, 1.12],
+          [1, -2, 1.02]
+        ],
+        "seconds": 4.6
+      },
+      {
+        "photo": "Anu garden/Edited/IMG_6939.png",
+        "camera": [
+          [-6, 2, 1.15],
+          [6, 2, 1.15]
+        ],
+        "seconds": 4.8
+      }
+    ],
+    "chess-villa": [
+      {
+        "from": "home video/1798530883548070",
+        "start": 24.45,
+        "seconds": 4.9,
+        "down": 0.26
+      },
+      {
+        "from": "all-videos/chess-villa__videos__swimming-pool__69-original",
+        "start": 0.3,
+        "seconds": 3.5
+      },
+      {
+        "from": "all-videos/full-walkthroughs__chess-villa-original",
+        "start": 15.6,
+        "seconds": 3.4,
+        "down": 0.75,
+        "slow": 1.5
+      }
+    ],
+    "sky-heaven": [
+      {
+        "from": "all-videos/full-walkthroughs__sky-heaven-original",
+        "start": 43.8,
+        "seconds": 3.4,
+        "down": 0.62,
+        "slow": 1.2
+      },
+      {
+        "from": "all-videos/full-walkthroughs__sky-heaven-original",
+        "start": 0.2,
+        "seconds": 3.2,
+        "down": 0.4,
+        "slow": 1.5
+      },
+      {
+        "from": "all-videos/full-walkthroughs__sky-heaven-original",
+        "start": 31.6,
+        "seconds": 3.4,
+        "down": 0.45,
+        "slow": 1.2
+      }
+    ],
+    "vnct-28": [
+      {
+        "photo": "28 and 35/38-Edited/01-Exterior/Front-Entrance-7523.jpg",
+        "camera": [
+          [-2, -9, 1.12],
+          [1, 4, 1.02]
+        ],
+        "seconds": 5.6
+      },
+      {
+        "photo": "28 and 35/38-Edited/04-Bedroom-Navy/Corner-View-7576.jpg",
+        "camera": [
+          [2, -12, 1.12],
+          [-1, -7, 1.02]
+        ],
+        "seconds": 4.2
+      },
+      {
+        "photo": "28 and 35/38-Edited/01-Exterior/Front-Entrance-7523.jpg",
+        "camera": [
+          [1, 14, 1.3],
+          [0, 9, 1.1]
+        ],
+        "seconds": 4.4
+      }
+    ],
+    "vnct-35": [
+      {
+        "from": "home video/1798530883548070",
+        "start": 54.95,
+        "seconds": 4.1,
+        "down": 0.32
+      },
+      {
+        "photo": "28 and 35/38-Edited/01-Exterior/Balcony-7525.jpg",
+        "camera": [
+          [0, -6, 1.15],
+          [0, 3, 1.03]
+        ],
+        "seconds": 4.2
+      },
+      {
+        "photo": "28 and 35/38-Edited/06-Bedroom-Red/Bed-7591.jpg",
+        "camera": [
+          [2, 5, 1.14],
+          [-1, 9, 1.02]
+        ],
+        "seconds": 4.2
+      }
+    ],
+    "moon-view-resorts": [
+      {
+        "from": "all-videos/full-walkthroughs__moon-view-resorts-original",
+        "start": 26.1,
+        "seconds": 4.4,
+        "down": 0.42
+      },
+      {
+        "from": "all-videos/full-walkthroughs__moon-view-resorts-original",
+        "start": 0.2,
+        "seconds": 3.8,
+        "down": 0.3
+      },
+      {
+        "from": "all-videos/full-walkthroughs__moon-view-resorts-original",
+        "start": 13.2,
+        "seconds": 3.2,
+        "down": 0.74
+      }
+    ]
+  }
+}

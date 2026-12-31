@@ -1,0 +1,529 @@
+{
+  "clean": [
+    "Sea24-Edited/04-Bedroom-1/Bed-7434.jpg",
+    "Sea24-Edited/05-Bedroom-2/Window-Side-7473.jpg",
+    "Sea24-Edited/06-Bedroom-3/Bed-and-Curtains-7478.jpg",
+    "Sea24-Edited/02-Living-and-Utility/Living-Room-7426.jpg",
+    "Sea24-Edited/03-Dining/Dining-Room-7444.jpg",
+    "Sea24-Edited/03-Dining/Garden-Window-7446.jpg"
+  ],
+  "photos": {
+    "White-Villa-Edited/": {
+      "white-villa/front": "01 - Entrance and Courtyard/View from the Gate - 7363.jpg",
+      "white-villa/courtyard": "01 - Entrance and Courtyard/Palm Courtyard - 7361.jpg",
+      "white-villa/pool": "03 - Swimming Pool/Pool and Palms - 7414.jpg",
+      "white-villa/deck": "03 - Swimming Pool/Pool and Deck - 7373.jpg",
+      "white-villa/pool-view": "03 - Swimming Pool/Villa from the Pool - 7376.jpg",
+      "white-villa/blue-room": "05 - Bedroom - Blue Florals/Blue Room - 7385.jpg",
+      "white-villa/terrace-room": "07 - Terrace Bedroom/Bed and Wood Ceiling - 7407.jpg",
+      "white-villa/living": "04 - Living Area and Kitchen/Living Area - 7380.jpg",
+      "white-villa/terrace": "09 - Terrace and Stairs/Terrace and Sliding Doors - 7405.jpg",
+      "white-villa/stairs": "09 - Terrace and Stairs/Exterior Staircase - 7418.jpg"
+    },
+    "Anu garden/Edited/": {
+      "anu-garden/front": "IMG_6941.png",
+      "anu-garden/pool": "IMG_6949.png",
+      "anu-garden/palms": "IMG_6939.png",
+      "anu-garden/house": "IMG_6942.png",
+      "anu-garden/pavilion": "IMG_6952.png",
+      "anu-garden/veranda": "IMG_6955.png",
+      "anu-garden/patio": "IMG_6946.png",
+      "anu-garden/room": "IMG_6964.png",
+      "anu-garden/shelter": "IMG_6953.png"
+    },
+    "villa1/Villa1-Edited/": {
+      "chess-villa/front": "01 Exterior and Entrance/6885 - Front elevation.jpg",
+      "chess-villa/pool": "03 Pool and Patio/6894 - Pool and pavilion.jpg",
+      "chess-villa/patio": "03 Pool and Patio/6893 - Covered patio.jpg",
+      "chess-villa/balcony": "08 Balcony/6906 - Covered balcony.jpg",
+      "chess-villa/sunset": "09 Terrace and Sunset/6930 - Sunset view.jpg",
+      "chess-villa/living": "04 Living Room and Kitchen/6897 - Living room.jpg",
+      "chess-villa/gold-room": "06 Bedrooms/6919 - Gold bedroom.jpg",
+      "chess-villa/red-room": "06 Bedrooms/6901 - Red bedroom.jpg",
+      "chess-villa/terrace": "09 Terrace and Sunset/6926 - Open terrace.jpg"
+    },
+    "Sea24-Edited/": {
+      "sky-heaven/front": "01-Exterior/Villa-Front-7453.jpg",
+      "sky-heaven/pool": "10-Pool/Pool-Deck-7493.jpg",
+      "sky-heaven/skyline": "10-Pool/Pool-and-Skyline-7495.jpg",
+      "sky-heaven/roof": "09-Rooftop-and-Views/Roof-Terrace-7496.jpg",
+      "sky-heaven/dining": "03-Dining/Dining-Room-7444.jpg",
+      "sky-heaven/garden-door": "03-Dining/Garden-Window-7446.jpg",
+      "sky-heaven/red-room": "04-Bedroom-1/Bed-7434.jpg",
+      "sky-heaven/window-room": "05-Bedroom-2/Window-Side-7473.jpg",
+      "sky-heaven/brown-room": "06-Bedroom-3/Bed-and-Curtains-7478.jpg",
+      "sky-heaven/living": "02-Living-and-Utility/Living-Room-7426.jpg"
+    },
+    "28 and 35/38-Edited/": {
+      "vnct-28/front": "01-Exterior/Front-Entrance-7523.jpg",
+      "vnct-35/front": "01-Exterior/Front-Gate-7526.jpg",
+      "vnct-35/balcony": "01-Exterior/Balcony-7525.jpg",
+      "vnct/navy-room": "04-Bedroom-Navy/Corner-View-7576.jpg",
+      "vnct/red-room": "06-Bedroom-Red/Bed-7591.jpg",
+      "vnct/brown-room": "05-Bedroom-Brown/Bed-7582.jpg",
+      "vnct/kitchen": "03-Kitchen/Kitchen-7573.jpg",
+      "vnct/stairs": "02-Entrance-and-Stairs/Staircase-7599.jpg",
+      "vnct/bathroom": "07-Bathrooms/Dark-Marble-7579.jpg"
+    },
+    "Ruby-Edited/Ruby-Edited/Ruby/": {
+      "moon-view-resorts/front": "01-Entrance-and-Exterior/7536-House-and-balcony.jpg",
+      "moon-view-resorts/pool": "02-Swimming-Pool/7545-Poolside-palms.jpg",
+      "moon-view-resorts/water": "02-Swimming-Pool/7554-Water-and-courtyard.jpg",
+      "moon-view-resorts/night": "02-Swimming-Pool/7656-Pool-at-night.jpg",
+      "moon-view-resorts/living": "03-Living-Room/7642-Living-room-overview.jpg",
+      "moon-view-resorts/blue-room": "05-Bedroom-Blue-Curtains/7609-Bed-and-window.jpg",
+      "moon-view-resorts/green-room": "06-Bedroom-Floral-Bedspread/7618-Bed-and-headboard.jpg",
+      "moon-view-resorts/sofa-room": "07-Bedroom-with-Sofa/7635-Bed-and-sofa.jpg",
+      "moon-view-resorts/dining": "04-Dining-Area/7622-Dining-table.jpg"
+    }
+  },
+  "shots": {
+    "white-villa/house": {
+      "from": "White-Villa-Edited/01 - Entrance and Courtyard/1798101349984263.mp4",
+      "start": 8.0,
+      "seconds": 3.5,
+      "slow": 1,
+      "filmOnly": true
+    },
+    "white-villa/waterfall": {
+      "from": "White-Villa-Edited/03 - Swimming Pool/Waterfall - 7377.mp4",
+      "start": 3.2,
+      "seconds": 4.5,
+      "slow": 1
+    },
+    "white-villa/pool": {
+      "from": "White-Villa-Edited/03 - Swimming Pool/Pool Panorama - 7371.mp4",
+      "start": 2.2,
+      "seconds": 5.0,
+      "slow": 1
+    },
+    "white-villa/living": {
+      "from": "White-Villa-Edited/04 - Living Area and Kitchen/Living Area Panorama - 7382.mp4",
+      "start": 0.5,
+      "seconds": 2.7,
+      "slow": 2
+    },
+    "white-villa/kitchen": {
+      "from": "White-Villa-Edited/04 - Living Area and Kitchen/Living Area Panorama - 7382.mp4",
+      "start": 3.3,
+      "seconds": 2.5,
+      "slow": 2
+    },
+    "white-villa/blue-room": {
+      "from": "White-Villa-Edited/05 - Bedroom - Blue Florals/Blue Room Walkthrough - 7384.mp4",
+      "start": 2.7,
+      "seconds": 1.9,
+      "slow": 2.2
+    },
+    "white-villa/floral-room": {
+      "from": "White-Villa-Edited/06 - Bedroom - Dark Florals/Dark Floral Room Walkthrough - 7391.mp4",
+      "start": 5.9,
+      "seconds": 3.0,
+      "slow": 1.8
+    },
+    "white-villa/terrace-room": {
+      "from": "White-Villa-Edited/07 - Terrace Bedroom/Terrace Bedroom Walkthrough - 7416.mp4",
+      "start": 9.0,
+      "seconds": 2.9,
+      "slow": 1.8
+    },
+    "white-villa/terrace": {
+      "from": "White-Villa-Edited/09 - Terrace and Stairs/Covered Terrace - 7403.mp4",
+      "start": 0.5,
+      "seconds": 3.2,
+      "slow": 1.7
+    },
+    "anu-garden/house": {
+      "photo": "Anu garden/Edited/IMG_6941.png",
+      "camera": [
+        [3, -2, 1.24],
+        [0.5, 0.5, 1.05]
+      ],
+      "seconds": 4.2,
+      "filmOnly": true
+    },
+    "anu-garden/lane": {
+      "from": "Anu garden/Edited/IMG_6943.MOV",
+      "start": 0.5,
+      "seconds": 1.7,
+      "slow": 2,
+      "filmOnly": true
+    },
+    "anu-garden/pool": {
+      "photo": "Anu garden/Edited/IMG_6949.png",
+      "camera": [
+        [-3, -2, 1.28],
+        [2, 1, 1.08]
+      ],
+      "seconds": 5.2
+    },
+    "anu-garden/garden": {
+      "photo": "Anu garden/Edited/IMG_6939.png",
+      "camera": [
+        [-9, 0, 1.12],
+        [9, 0, 1.12]
+      ],
+      "seconds": 6
+    },
+    "anu-garden/suite": {
+      "from": "Anu garden/Edited/IMG_6969.MOV",
+      "start": 0.2,
+      "seconds": 3.2,
+      "slow": 2
+    },
+    "anu-garden/blue-room": {
+      "from": "Anu garden/Edited/IMG_6978.MOV",
+      "start": 1.4,
+      "seconds": 2.6,
+      "slow": 2
+    },
+    "anu-garden/kitchen": {
+      "from": "Anu garden/Edited/IMG_6978.MOV",
+      "start": 6.0,
+      "seconds": 2.4,
+      "slow": 2
+    },
+    "anu-garden/balcony-room": {
+      "from": "Anu garden/Edited/IMG_6987.MOV",
+      "start": 0.8,
+      "seconds": 3.2,
+      "slow": 2
+    },
+    "anu-garden/balcony": {
+      "from": "Anu garden/Edited/IMG_6987.MOV",
+      "start": 4.2,
+      "seconds": 3.2,
+      "slow": 1.5
+    },
+    "chess-villa/house": {
+      "photo": "villa1/Villa1-Edited/01 Exterior and Entrance/6885 - Front elevation.jpg",
+      "camera": [
+        [1.5, -7, 1.4],
+        [0.5, 1.5, 1.08]
+      ],
+      "seconds": 4.2,
+      "filmOnly": true
+    },
+    "chess-villa/living": {
+      "from": "villa1/Villa1-Edited/02 Walkthroughs/6890 - Front door to pool.mp4",
+      "start": 5.0,
+      "seconds": 5.0,
+      "slow": 1
+    },
+    "chess-villa/patio": {
+      "from": "villa1/Villa1-Edited/02 Walkthroughs/6890 - Front door to pool.mp4",
+      "start": 8.4,
+      "seconds": 4.4,
+      "slow": 1
+    },
+    "chess-villa/pool": {
+      "from": "villa1/Villa1-Edited/03 Pool and Patio/6895 - Pool panorama.mp4",
+      "start": 0.8,
+      "seconds": 4.6,
+      "slow": 1
+    },
+    "chess-villa/balcony": {
+      "from": "villa1/Villa1-Edited/02 Walkthroughs/6909 - Balcony walkthrough.mp4",
+      "start": 6.0,
+      "seconds": 2.4,
+      "slow": 2.2
+    },
+    "chess-villa/roof": {
+      "from": "villa1/Villa1-Edited/09 Terrace and Sunset/6929 - Golden hour - portrait.mp4",
+      "start": 4.2,
+      "seconds": 3.6,
+      "slow": 1.5
+    },
+    "sky-heaven/house": {
+      "from": "Sea24-Edited/01-Exterior/Front-Elevation-7450.mp4",
+      "start": 0.6,
+      "seconds": 3.4,
+      "slow": 1,
+      "filmOnly": true
+    },
+    "sky-heaven/pool": {
+      "from": "Sea24-Edited/10-Pool/Pool-Walkthrough-7492.mp4",
+      "start": 7.4,
+      "seconds": 4.3,
+      "slow": 1.2
+    },
+    "sky-heaven/dining": {
+      "from": "Sea24-Edited/03-Dining/Dining-and-Living-Tour-7445.mp4",
+      "start": 0.4,
+      "seconds": 3.0,
+      "slow": 1.5
+    },
+    "sky-heaven/kitchen": {
+      "from": "Sea24-Edited/03-Dining/Dining-and-Living-Tour-7445.mp4",
+      "start": 3.9,
+      "seconds": 3.9,
+      "slow": 1.5
+    },
+    "sky-heaven/red-room": {
+      "from": "Sea24-Edited/04-Bedroom-1/Bed-and-Wardrobe-7433.mp4",
+      "start": 0.8,
+      "seconds": 2.6,
+      "slow": 2
+    },
+    "sky-heaven/window-room": {
+      "from": "Sea24-Edited/05-Bedroom-2/Window-View-7474.mp4",
+      "start": 0.6,
+      "seconds": 3.8,
+      "slow": 1.6
+    },
+    "sky-heaven/roof": {
+      "from": "Sea24-Edited/09-Rooftop-and-Views/Terrace-Walkthrough-7487.mp4",
+      "start": 5.4,
+      "seconds": 3.4,
+      "slow": 1.6
+    },
+    "vnct-28/house": {
+      "photo": "28 and 35/38-Edited/01-Exterior/Front-Entrance-7523.jpg",
+      "camera": [
+        [-3, -5, 1.4],
+        [-1, 2, 1.1]
+      ],
+      "seconds": 4.6,
+      "filmOnly": true
+    },
+    "vnct-35/house": {
+      "photo": "28 and 35/38-Edited/01-Exterior/Front-Gate-7526.jpg",
+      "camera": [
+        [4, 5, 1.4],
+        [0, -1, 1.1]
+      ],
+      "seconds": 4.6,
+      "filmOnly": true
+    },
+    "vnct-35/balcony": {
+      "photo": "28 and 35/38-Edited/01-Exterior/Balcony-7525.jpg",
+      "camera": [
+        [0, -8, 1.5],
+        [0, 1, 1.1]
+      ],
+      "seconds": 4.2
+    },
+    "vnct/stairs": {
+      "from": "28 and 35/38-Edited/02-Entrance-and-Stairs/Entrance-Walkthrough-7570.mp4",
+      "start": 6.1,
+      "seconds": 2.4,
+      "slow": 2.2
+    },
+    "vnct/kitchen": {
+      "from": "28 and 35/38-Edited/03-Kitchen/Kitchen-Walkthrough-7571.mp4",
+      "start": 1.6,
+      "seconds": 2.0,
+      "slow": 2.2
+    },
+    "vnct/navy-room": {
+      "from": "28 and 35/38-Edited/04-Bedroom-Navy/Room-Tour-7575.mp4",
+      "start": 2.95,
+      "seconds": 1.35,
+      "slow": 2.8
+    },
+    "vnct/brown-room": {
+      "from": "28 and 35/38-Edited/05-Bedroom-Brown/Room-Tour-7589.mp4",
+      "start": 2.1,
+      "seconds": 2.8,
+      "slow": 1.7
+    },
+    "vnct/red-room": {
+      "from": "28 and 35/38-Edited/06-Bedroom-Red/Room-Tour-7590.mp4",
+      "start": 4.85,
+      "seconds": 1.7,
+      "slow": 2.4
+    },
+    "moon-view-resorts/house": {
+      "photo": "Ruby-Edited/Ruby-Edited/Ruby/01-Entrance-and-Exterior/7536-House-and-balcony.jpg",
+      "camera": [
+        [3, -6, 1.38],
+        [-1, 1, 1.08]
+      ],
+      "seconds": 4.2,
+      "filmOnly": true
+    },
+    "moon-view-resorts/pool": {
+      "from": "Ruby-Edited/Ruby-Edited/Ruby/02-Swimming-Pool/IMG_7560.MOV",
+      "start": 0.5,
+      "seconds": 4.2,
+      "slow": 1
+    },
+    "moon-view-resorts/pool-side": {
+      "from": "Ruby-Edited/Ruby-Edited/Ruby/02-Swimming-Pool/IMG_7544 - Trim.mp4",
+      "start": 0.6,
+      "seconds": 2.8,
+      "slow": 1.3
+    },
+    "moon-view-resorts/living": {
+      "from": "Ruby-Edited/Ruby-Edited/Ruby/03-Living-Room/7646-Living-room-and-kitchen.mp4",
+      "start": 5.5,
+      "seconds": 2.8,
+      "slow": 2
+    },
+    "moon-view-resorts/kitchen": {
+      "from": "Ruby-Edited/Ruby-Edited/Ruby/03-Living-Room/7646-Living-room-and-kitchen.mp4",
+      "start": 8.75,
+      "seconds": 1.45,
+      "slow": 3
+    },
+    "moon-view-resorts/dining": {
+      "from": "Ruby-Edited/Ruby-Edited/Ruby/04-Dining-Area/7625-Dining-area-walkthrough - Trim.mp4",
+      "start": 0.5,
+      "seconds": 3.0,
+      "slow": 1.8
+    },
+    "moon-view-resorts/blue-room": {
+      "from": "Ruby-Edited/Ruby-Edited/Ruby/05-Bedroom-Blue-Curtains/7612-Bedroom-walkthrough - Trim.mp4",
+      "start": 0.3,
+      "seconds": 3.5,
+      "slow": 1.7
+    },
+    "moon-view-resorts/green-room": {
+      "from": "Ruby-Edited/Ruby-Edited/Ruby/06-Bedroom-Floral-Bedspread/7617-Bedroom-walkthrough - Trim.mp4",
+      "start": 0.5,
+      "seconds": 2.9,
+      "slow": 1.8
+    },
+    "moon-view-resorts/sofa-room": {
+      "from": "Ruby-Edited/Ruby-Edited/Ruby/07-Bedroom-with-Sofa/7636-Bedroom-walkthrough.mp4",
+      "start": 0.4,
+      "seconds": 3.0,
+      "slow": 2
+    },
+    "white-villa/bathroom": {
+      "photo": "White-Villa-Edited/08 - Bathrooms/Shower and Basin - 7396.jpg",
+      "camera": [
+        [-4, 2, 1.3],
+        [1.5, -1.5, 1.08]
+      ],
+      "seconds": 5
+    },
+    "anu-garden/bathroom": {
+      "photo": "Anu garden/Edited/IMG_6961.png",
+      "camera": [
+        [-4, 2, 1.3],
+        [1.5, -1.5, 1.08]
+      ],
+      "seconds": 5
+    },
+    "chess-villa/gold-room": {
+      "photo": "villa1/Villa1-Edited/06 Bedrooms/6919 - Gold bedroom.jpg",
+      "camera": [
+        [-4, 2, 1.3],
+        [1.5, -1.5, 1.08]
+      ],
+      "seconds": 5
+    },
+    "chess-villa/red-room": {
+      "photo": "villa1/Villa1-Edited/06 Bedrooms/6901 - Red bedroom.jpg",
+      "camera": [
+        [4, 2, 1.3],
+        [-1.5, -1.5, 1.08]
+      ],
+      "seconds": 5
+    },
+    "chess-villa/kitchen": {
+      "photo": "villa1/Villa1-Edited/04 Living Room and Kitchen/6900 - Kitchenette.jpg",
+      "camera": [
+        [-4, 2, 1.3],
+        [1.5, -1.5, 1.08]
+      ],
+      "seconds": 5
+    },
+    "chess-villa/bathroom": {
+      "photo": "villa1/Villa1-Edited/07 Bathrooms/6923 - Marble bathroom - vanity.jpg",
+      "camera": [
+        [4, 2, 1.3],
+        [-1.5, -1.5, 1.08]
+      ],
+      "seconds": 5
+    },
+    "sky-heaven/brown-room": {
+      "photo": "Sea24-Edited/06-Bedroom-3/Bed-and-Curtains-7478.jpg",
+      "camera": [
+        [-4, 2, 1.25],
+        [2, -1.5, 1.05]
+      ],
+      "seconds": 5
+    },
+    "sky-heaven/games": {
+      "from": "Sea24-Edited/08-Stairs-and-Games/Games-Corner-7463.mp4",
+      "start": 2.25,
+      "seconds": 1.25,
+      "slow": 3
+    },
+    "sky-heaven/bathroom": {
+      "photo": "Sea24-Edited/07-Bathrooms/Shower-and-Basin-7441.jpg",
+      "camera": [
+        [-4, 2, 1.3],
+        [1.5, -1.5, 1.08]
+      ],
+      "seconds": 5
+    },
+    "vnct/bathroom": {
+      "photo": "28 and 35/38-Edited/07-Bathrooms/Light-Marble-7587.jpg",
+      "camera": [
+        [4, 2, 1.3],
+        [-1.5, -1.5, 1.08]
+      ],
+      "seconds": 5
+    },
+    "moon-view-resorts/bathroom": {
+      "photo": "Ruby-Edited/Ruby-Edited/Ruby/08-Bathrooms/7627-Wood-look-tiles.jpg",
+      "camera": [
+        [4, 2, 1.3],
+        [-1.5, -1.5, 1.08]
+      ],
+      "seconds": 5
+    }
+  },
+  "films": {
+    "white-villa": [
+      "white-villa/house",
+      "white-villa/pool",
+      "white-villa/living",
+      "white-villa/terrace-room",
+      "white-villa/waterfall"
+    ],
+    "anu-garden": [
+      "anu-garden/house",
+      "anu-garden/pool",
+      "anu-garden/balcony",
+      "anu-garden/suite",
+      "anu-garden/lane"
+    ],
+    "chess-villa": [
+      "chess-villa/house",
+      "chess-villa/pool",
+      "chess-villa/patio",
+      "chess-villa/balcony",
+      "chess-villa/roof"
+    ],
+    "sky-heaven": [
+      "sky-heaven/house",
+      "sky-heaven/pool",
+      "sky-heaven/dining",
+      "sky-heaven/window-room",
+      "sky-heaven/roof"
+    ],
+    "vnct-28": [
+      "vnct-28/house",
+      "vnct/stairs",
+      "vnct/kitchen",
+      "vnct/navy-room"
+    ],
+    "vnct-35": [
+      "vnct-35/house",
+      "vnct-35/balcony",
+      "vnct/red-room",
+      "vnct/brown-room"
+    ],
+    "moon-view-resorts": [
+      "moon-view-resorts/house",
+      "moon-view-resorts/pool",
+      "moon-view-resorts/dining",
+      "moon-view-resorts/green-room",
+      "moon-view-resorts/pool-side"
+    ]
+  }
+}

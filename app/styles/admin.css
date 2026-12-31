@@ -1,0 +1,249 @@
+/* The owner's panel: black, white and one red. The guests' pages keep their beach. */
+html:has(.admin) {
+  --dusk: #000;
+  --field: #161616;
+  --glass: #000;
+  --coral: #d90d1a;
+  --coral-deep: #a50812;
+  --accent: #ff4b55;
+  --line: #6b6b6b;
+  --hair: #303030;
+  --veil: #262626;
+  --sea: #fff;
+  --good: #fff;
+  --bad: #ff6a72;
+}
+body:has(.admin) {
+  background: #000;
+  font-size: clamp(16px, 0.95vw, 18px);
+}
+body:has(.admin)::before {
+  display: none;
+}
+.admin aside {
+  background: #000;
+}
+.work.admin aside [aria-pressed="true"] {
+  background: var(--coral);
+  color: #fff;
+}
+.admin section {
+  max-width: 1500px;
+  background: #0b0b0b;
+}
+.admin section h1 {
+  margin-bottom: 26px;
+}
+.admin h3 {
+  padding-top: 26px;
+  border-top: 1px solid var(--hair);
+}
+.admin .form h3,
+.admin h1 + h3,
+.admin h1 + .notice + h3 {
+  padding-top: 0;
+  border-top: 0;
+}
+.admin .form {
+  max-width: 1000px;
+}
+.admin dialog {
+  background: #0b0b0b;
+}
+.admin dialog .inside {
+  background: none;
+}
+.admin td small {
+  margin-top: 2px;
+  color: #c9c9c9;
+}
+.admin td {
+  white-space: nowrap;
+}
+.admin td .state {
+  white-space: normal;
+  text-align: left;
+}
+.admin .state.booked {
+  color: var(--bronze);
+}
+.admin .state:is(.closed, .not) {
+  color: #c9c9c9;
+}
+.admin .link {
+  text-decoration-color: var(--coral);
+}
+
+/* Bookings and enquiries: all of it in view, on a phone one under the other */
+.stays td {
+  padding-right: 14px;
+}
+.stays td:not([data-name="Booking"], [data-name="Total"]) {
+  white-space: normal;
+}
+.stays td small {
+  display: block;
+}
+@media (max-width: 1100px) {
+  .stays thead {
+    display: none;
+  }
+  .stays table:not(.grid) {
+    display: block;
+    width: 100%;
+  }
+  .stays tbody {
+    display: block;
+  }
+  .stays tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    column-gap: 40px;
+    margin-bottom: 14px;
+    padding: 12px 16px;
+    border: 1px solid var(--hair);
+    border-radius: 14px;
+    background: var(--field);
+  }
+  .stays table:not(.grid) td {
+    display: grid;
+    grid-template-columns: 104px 1fr;
+    max-width: none;
+    padding: 5px 0;
+    border: 0;
+  }
+  .stays table:not(.grid) td:empty {
+    display: none;
+  }
+  .stays td::before {
+    content: attr(data-name);
+    grid-row: 1 / span 4;
+    color: #c9c9c9;
+  }
+  .stays td > * {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* What happens today */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 34px;
+}
+.tiles button {
+  padding: 18px;
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  background: var(--field);
+  text-align: left;
+}
+.tiles button:hover {
+  border-color: #fff;
+}
+.tiles strong {
+  display: block;
+  font: 550 34px/1.2 var(--display);
+  font-variant-numeric: lining-nums;
+}
+.tiles .waiting {
+  border-color: var(--coral);
+  background: var(--coral);
+}
+
+/* White: all is paid. White line: a part is. Red: nothing is. */
+.payState strong {
+  display: inline-block;
+  padding: 1px 11px;
+  border: 1px solid #fff;
+  border-radius: 99px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.payState.paid strong {
+  background: #fff;
+  color: #000;
+}
+.payState.pending strong {
+  border-color: var(--coral);
+  background: var(--coral);
+}
+
+.admin .messages .mine {
+  background: var(--veil);
+}
+
+/* Photos and videos of the gallery */
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 44%), 1fr));
+  gap: 24px 14px;
+  margin: 14px 0 28px;
+}
+.pictures figure {
+  margin: 0;
+  min-width: 0;
+}
+.pictures figure > button:first-child {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.pictures img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px solid #fff;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.pictures .off img {
+  opacity: 0.35;
+}
+.pictures svg {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 5px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #000;
+}
+.pictures figcaption {
+  margin: 8px 0 4px;
+  line-height: 1.3;
+}
+.admin dialog :is(img, video) {
+  max-height: 66svh;
+  margin: 0 auto;
+  border-radius: 10px;
+}
+.admin input[type="file"]::file-selector-button {
+  margin-right: 14px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+  color: #000;
+  font: 600 15px var(--sans);
+}
+@media (max-width: 700px) {
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Queries of guests, each with all its words */
+.admin .query {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.admin .query p {
+  margin: 8px 0;
+}
+.admin .query .filters {
+  align-items: center;
+  gap: 22px;
+}

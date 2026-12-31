@@ -1,0 +1,64 @@
+spring:
+  application.name: ecr-beach-stays
+  # Optional local file, never committed. Online, the values are secrets of the Cloudflare Worker (see cloudflare/README.md).
+  config.import: optional:file:.env[.properties]
+  threads.virtual.enabled: true
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:8}
+      schema: ecr
+      connection-timeout: 10000   # a guest hears "busy" after 10 seconds instead of waiting for half a minute
+      keepalive-time: 120000
+      max-lifetime: 1500000
+      # Nothing may block the others for long: a stuck question or a forgotten transaction ends by itself
+      connection-init-sql: set statement_timeout = '30s'; set idle_in_transaction_session_timeout = '60s'
+      data-source-properties:
+        connectTimeout: 10
+        socketTimeout: 60
+        tcpKeepAlive: true
+  flyway:
+    schemas: ecr
+    default-schema: ecr
+  mvc.problemdetails.enabled: true
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: native   # real client address behind the Worker
+  shutdown: graceful
+
+management.endpoints.web.exposure.include: health
+
+springdoc:
+  api-docs.enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui.enabled: ${API_DOCS_ENABLED:false}
+
+app:
+  timezone: Asia/Kolkata
+  hold-minutes: 15
+  jobs-enabled: ${JOBS_ENABLED:true}
+  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  cors-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:4173}
+  supabase-url: ${SUPABASE_URL}
+  razorpay:
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+  r2:
+    endpoint: ${R2_ENDPOINT:}
+    bucket: ${R2_BUCKET:}
+    access-key: ${R2_ACCESS_KEY:}
+    secret-key: ${R2_SECRET_KEY:}
+    public-url: ${R2_PUBLIC_URL:}
+  mail:
+    resend-key: ${RESEND_API_KEY:}
+    from: ${MAIL_FROM:}
+  whatsapp:
+    url: https://graph.facebook.com/v23.0
+    token: ${WHATSAPP_TOKEN:}
+    phone-id: ${WHATSAPP_PHONE_ID:}
+    template: ${WHATSAPP_TEMPLATE:payment_received}
+    language: ${WHATSAPP_LANGUAGE:en}
+    owner: ${WHATSAPP_OWNER:}
