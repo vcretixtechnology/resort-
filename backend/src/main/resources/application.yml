@@ -63,3 +63,7 @@ app:
     template: ${WHATSAPP_TEMPLATE:payment_received}
     language: ${WHATSAPP_LANGUAGE:en}
     owner: ${WHATSAPP_OWNER:}
+  sms:
+    url: https://www.fast2sms.com
+    key: ${SMS_KEY:}
+    owner: ${SMS_OWNER:}

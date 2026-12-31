@@ -58,19 +58,27 @@ public class Notifier {
     }
 
     /**
-     * WhatsApp to the owner when Razorpay has received money, once for each payment. The words fill the template in this order:
-     * amount, booking, guest with phone, stay, balance. WhatsApp refuses line breaks and long gaps in them.
+     * Tells the owner that Razorpay has received money, once for each payment, by WhatsApp and by SMS if they are set up.
+     * WhatsApp: the words fill the template in this order: amount, booking, guest with phone, stay, balance. It refuses line breaks
+     * and long gaps in them. SMS: one plain text without the guest's name or phone, and without the rupee sign, which would double its price.
      */
     public void onlinePayment(Booking b, long amount, String paymentId) {
+        if (app.sms().configured()) {
+            String text = "ECR Beach Stays: " + rupees(amount) + " received for booking " + b.reference() + ". " + stay(b) + ". Balance " + rupees(b.balance()) + ".";
+            for (String to : app.sms().owner()) {
+                toOwner("SMS", to.replaceAll("\\D", "").replaceFirst("^(91|0)(?=\\d{10}$)", ""), List.of(oneLine(text.replace("₹", "Rs "))), "sms-" + paymentId + "-" + to);
+            }
+        }
         if (!app.whatsapp().configured()) return;
         String phone = db.one(String.class, "select guest_phone from ecr.bookings where id = :id and guest_phone is not null", "id", b.id()).orElse("");
-        String words = json.writeValueAsString(List.of(rupees(amount), b.reference(), oneLine(b.guestName() + " " + phone), oneLine(stay(b)),
-                rupees(b.balance())));
-        for (String to : app.whatsapp().owner()) {
-            db.update("""
-                    insert into ecr.whatsapp_outbox (recipient, words, dedupe_key) values (:to, :w::jsonb, :k)
-                    on conflict (dedupe_key) do nothing""", "to", to.replaceAll("\\D", ""), "w", words, "k", paymentId + "-" + to);
-        }
+        List<String> words = List.of(rupees(amount), b.reference(), oneLine(b.guestName() + " " + phone), oneLine(stay(b)), rupees(b.balance()));
+        for (String to : app.whatsapp().owner()) toOwner("WHATSAPP", to.replaceAll("\\D", ""), words, paymentId + "-" + to);
+    }
+
+    private void toOwner(String channel, String to, List<String> words, String dedupeKey) {
+        db.update("""
+                insert into ecr.owner_messages (channel, recipient, words, dedupe_key) values (:c, :to, :w::jsonb, :k)
+                on conflict (dedupe_key) do nothing""", "c", channel, "to", to, "w", json.writeValueAsString(words), "k", dedupeKey);
     }
 
     private static String oneLine(String text) {

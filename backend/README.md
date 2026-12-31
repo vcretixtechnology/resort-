@@ -69,11 +69,19 @@ Add a webhook to `https://ecrbeachstays.in/api/webhooks/razorpay` with the event
 Test keys belong in `backend/.env.razorpay-test`, not in `.env`: a paid test booking in the real database would stay in the accounts.
 `LocalStack` started with `-Drazorpay.keys=.env.razorpay-test` uses them with a temporary database.
 
-## WhatsApp message to the owner
+## Message to the owner for each payment
 
 The SMS and WhatsApp switches in the Razorpay dashboard only cover settlements (money sent to the bank), not each payment. So the
 backend sends its own message when Razorpay reports a payment, from the webhook, the browser or the background check, once for each
-payment. If WhatsApp cannot be reached the payment still counts and the message is tried again. It stays off until these are set:
+payment. If the service cannot be reached the payment still counts and the message is tried again. There are two ways, each off until
+it is set up; they can also run together.
+
+Normal SMS through [Fast2SMS](https://www.fast2sms.com), route "Quick SMS", which needs no registration of the sender in India:
+
+- `SMS_KEY`: the API key (Settings > API Key, with "Quick API Access" switched on). The account needs one recharge of 100 rupees or more.
+- `SMS_OWNER`: the Indian numbers that get the SMS, separated by commas.
+
+WhatsApp:
 
 - `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_ID`: from a Meta app with WhatsApp (developers.facebook.com, WhatsApp > API Setup). Use a permanent token of a system user.
 - `WHATSAPP_OWNER`: the numbers that get the message, with country code, separated by commas.

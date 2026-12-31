@@ -16,7 +16,8 @@ public record AppProperties(
         Razorpay razorpay,
         R2 r2,
         Mail mail,
-        WhatsApp whatsapp) {
+        WhatsApp whatsapp,
+        Sms sms) {
 
     public record Razorpay(String keyId, String keySecret, String webhookSecret) {
         public boolean configured() {
@@ -40,6 +41,13 @@ public record AppProperties(
     public record WhatsApp(String url, String token, String phoneId, String template, String language, List<String> owner) {
         public boolean configured() {
             return !token.isBlank() && !phoneId.isBlank() && !owner.isEmpty();
+        }
+    }
+
+    /** Normal SMS through Fast2SMS. `owner` holds the Indian numbers that hear about each online payment. */
+    public record Sms(String url, String key, List<String> owner) {
+        public boolean configured() {
+            return !key.isBlank() && !owner.isEmpty();
         }
     }
 }

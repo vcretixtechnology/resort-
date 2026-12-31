@@ -34,7 +34,7 @@ class TokenTest {
         });
         server.start();
         url = "http://127.0.0.1:" + server.getAddress().getPort();
-        decoder = new SecurityConfig().jwtDecoder(new AppProperties(null, 15, false, "", List.of(), url, null, null, null, null));
+        decoder = new SecurityConfig().jwtDecoder(new AppProperties(null, 15, false, "", List.of(), url, null, null, null, null, null));
     }
 
     @AfterAll

@@ -17,7 +17,7 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-/** Sends queued emails and WhatsApp messages and creates the daily reminders. */
+/** Sends queued emails and the messages to the owner, and creates the daily reminders. */
 @Component
 @ConditionalOnBooleanProperty("app.jobs-enabled")
 class NotifyJobs {
@@ -26,14 +26,14 @@ class NotifyJobs {
 
     record Mail(UUID id, String recipient, String subject, String html, int attempts) {}
 
-    record WhatsApp(UUID id, String recipient, String words, int attempts) {}
+    record OwnerMessage(UUID id, String channel, String recipient, String words, int attempts) {}
 
     private final Db db;
     private final Notifier notifier;
     private final BookingService bookings;
     private final AppProperties app;
     private final Clock clock;
-    private final RestClient http, whatsapp;
+    private final RestClient http, whatsapp, sms;
     private final JsonMapper json;
 
     NotifyJobs(Db db, Notifier notifier, BookingService bookings, AppProperties app, Clock clock, RestClient.Builder builder, JsonMapper json) {
@@ -46,6 +46,7 @@ class NotifyJobs {
         requests.setReadTimeout(Duration.ofSeconds(15));
         this.http = builder.clone().requestFactory(requests).baseUrl("https://api.resend.com").build();
         this.whatsapp = builder.clone().requestFactory(requests).baseUrl(app.whatsapp().url()).build();
+        this.sms = builder.clone().requestFactory(requests).baseUrl(app.sms().url()).build();
         this.json = json;
     }
 
@@ -75,32 +76,45 @@ class NotifyJobs {
     }
 
     @Scheduled(fixedDelay = 10, timeUnit = TimeUnit.SECONDS)
-    void sendWhatsApp() {
-        var set = app.whatsapp();
-        if (!set.configured()) return;
-        // WhatsApp cannot recognise a repeated message, so each one is claimed before it is sent: two backends never send the same
-        for (WhatsApp m : db.sql("""
-                update ecr.whatsapp_outbox set attempts = attempts + 1, next_attempt_at = now() + interval '5 minutes'
-                where id in (select id from ecr.whatsapp_outbox where status = 'PENDING' and next_attempt_at <= now()
+    void sendToOwner() {
+        // Neither service recognises a repeated message, so each one is claimed before it is sent: two backends never send the same
+        for (OwnerMessage m : db.sql("""
+                update ecr.owner_messages set attempts = attempts + 1, next_attempt_at = now() + interval '5 minutes'
+                where id in (select id from ecr.owner_messages where status = 'PENDING' and next_attempt_at <= now()
+                               and (channel = 'SMS' and :sms or channel = 'WHATSAPP' and :whatsapp)
                              order by created_at limit 20 for update skip locked)
-                returning id, recipient, words::text as words, attempts""").query(WhatsApp.class).list()) {
+                returning id, channel, recipient, words::text as words, attempts""",
+                "sms", app.sms().configured(), "whatsapp", app.whatsapp().configured()).query(OwnerMessage.class).list()) {
             try {
-                List<Map<String, String>> words = new ArrayList<>();
-                for (var w : json.readTree(m.words)) words.add(Map.of("type", "text", "text", w.asString()));
-                whatsapp.post().uri("/{id}/messages", set.phoneId()).header("Authorization", "Bearer " + set.token())
-                        .body(Map.of("messaging_product", "whatsapp", "to", m.recipient, "type", "template", "template", Map.of(
-                                "name", set.template(), "language", Map.of("code", set.language()),
-                                "components", List.of(Map.of("type", "body", "parameters", words)))))
-                        .retrieve().toBodilessEntity();
-                db.update("update ecr.whatsapp_outbox set status = 'SENT', last_error = null where id = :id", "id", m.id);
+                List<String> words = new ArrayList<>();
+                for (var w : json.readTree(m.words)) words.add(w.asString());
+                if (m.channel.equals("SMS")) sendSms(m.recipient, words.getFirst());
+                else sendWhatsApp(m.recipient, words);
+                db.update("update ecr.owner_messages set status = 'SENT', last_error = null where id = :id", "id", m.id);
             } catch (RuntimeException e) {
-                log.warn("WhatsApp message {} not sent: {}", m.id, e.getMessage());
+                log.warn("{} message {} not sent: {}", m.channel, m.id, e.getMessage());
                 db.update("""
-                        update ecr.whatsapp_outbox set last_error = :e, status = :s, next_attempt_at = now() + make_interval(mins => :mins)
+                        update ecr.owner_messages set last_error = :e, status = :s, next_attempt_at = now() + make_interval(mins => :mins)
                         where id = :id""", "e", String.valueOf(e.getMessage()), "s", m.attempts >= MAX_ATTEMPTS ? "FAILED" : "PENDING",
                         "mins", 1 << (m.attempts - 1), "id", m.id);
             }
         }
+    }
+
+    private void sendWhatsApp(String to, List<String> words) {
+        var set = app.whatsapp();
+        whatsapp.post().uri("/{id}/messages", set.phoneId()).header("Authorization", "Bearer " + set.token())
+                .body(Map.of("messaging_product", "whatsapp", "to", to, "type", "template", "template", Map.of(
+                        "name", set.template(), "language", Map.of("code", set.language()),
+                        "components", List.of(Map.of("type", "body", "parameters", words.stream().map(w -> Map.of("type", "text", "text", w)).toList())))))
+                .retrieve().toBodilessEntity();
+    }
+
+    /** Route "q" is Quick SMS: any text, no registration of the sender. The answer says in `return` whether the message was taken. */
+    private void sendSms(String to, String text) {
+        String answer = sms.post().uri("/dev/bulkV2").header("Authorization", app.sms().key())
+                .body(Map.of("route", "q", "message", text, "numbers", to)).retrieve().body(String.class);
+        if (answer == null || !json.readTree(answer).path("return").asBoolean(false)) throw new IllegalStateException("Refused: " + answer);
     }
 
     /** Safe to run more than once a day: each reminder carries a key that allows it only once. */

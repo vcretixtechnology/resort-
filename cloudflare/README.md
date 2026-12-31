@@ -23,7 +23,7 @@ can ask for in parts; `site.js` puts the pieces together again without any loss.
 Render reads the public repository itself: branch `main`, root directory `backend`, language Docker, region Frankfurt, instance type
 Free, health check path `/actuator/health/liveness`. Environment:
 
-- `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `SUPABASE_URL`: as in `backend/.env`. Later also the `RAZORPAY_` and `WHATSAPP_` values.
+- `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `SUPABASE_URL`: as in `backend/.env`. Also the `RAZORPAY_` values, and `SMS_` or `WHATSAPP_` for the message to the owner.
 - `DB_POOL_SIZE` 5, `FRONTEND_URL` `https://ecrbeachstays.in`, `CORS_ORIGINS` the addresses of the website, separated by commas.
 - `SITE_KEY_HASH`: the SHA-256 of the secret `SITE_KEY` of the Worker. With it the backend knows that a request comes
   from the website, refuses everything else, and counts requests for each visitor (`RequestLimits`). To change it, set both again.

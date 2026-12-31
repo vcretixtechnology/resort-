@@ -52,7 +52,7 @@ public class LocalStack {
     private static final Map<String, User> refreshTokens = new ConcurrentHashMap<>();
     private record Stored(String type, byte[] bytes) {}
     private static final Map<String, Stored> files = new ConcurrentHashMap<>();
-    private static final List<JsonNode> whatsapp = Collections.synchronizedList(new ArrayList<>());
+    private static final List<JsonNode> whatsapp = Collections.synchronizedList(new ArrayList<>()), sms = Collections.synchronizedList(new ArrayList<>());
     private static ECKey key;
     private static ApiTest.FakeRazorpay razorpay;
     private static Db db;
@@ -84,8 +84,9 @@ public class LocalStack {
                 "--app.razorpay.webhook-secret=" + keys.getProperty("RAZORPAY_WEBHOOK_SECRET"),
                 "--app.r2.endpoint=", "--app.r2.bucket=", "--app.r2.access-key=", "--app.r2.secret-key=", "--app.r2.public-url=",
                 "--app.mail.resend-key=", "--app.mail.from=",
-                // Messages go to the stand-in for WhatsApp below, never to a real phone
-                "--app.whatsapp.url=" + issuer + "/whatsapp", "--app.whatsapp.token=local", "--app.whatsapp.phone-id=1", "--app.whatsapp.owner=910000000001");
+                // Messages go to the stand-ins for WhatsApp and Fast2SMS below, never to a real phone
+                "--app.whatsapp.url=" + issuer + "/whatsapp", "--app.whatsapp.token=local", "--app.whatsapp.phone-id=1", "--app.whatsapp.owner=910000000001",
+                "--app.sms.url=" + issuer + "/sms", "--app.sms.key=local", "--app.sms.owner=0000000001");
         razorpay = app.getBeanProvider(ApiTest.FakeRazorpay.class).getIfAvailable();
         db = app.getBean(Db.class);
         seed(db);
@@ -195,11 +196,16 @@ public class LocalStack {
                             "s", in.path("seconds").asInt(), "id", UUID.fromString(in.path("booking").asString()));
                     send(x, 200, "{}");
                 }
-                // Stand-in for WhatsApp, and a test helper that shows what was sent
+                // Stand-ins for WhatsApp and Fast2SMS, and test helpers that show what was sent
                 case "/whatsapp/1/messages" -> {
                     whatsapp.add(in);
                     send(x, 200, "{}");
                 }
+                case "/sms/dev/bulkV2" -> {
+                    sms.add(in);
+                    send(x, 200, "{\"return\":true}");
+                }
+                case "/local/sms" -> send(x, 200, json.writeValueAsString(sms));
                 case "/local/whatsapp" -> send(x, 200, json.writeValueAsString(whatsapp));
                 // Stops everything, the temporary Postgres included
                 case "/local/stop" -> {
