@@ -63,7 +63,7 @@ clicks on Pay share one Razorpay order. When too many requests wait at once the 
 
 ## Razorpay
 
-Add a webhook to `https://YOUR_BACKEND/api/webhooks/razorpay` with the events `payment.authorized`, `payment.captured`,
+Add a webhook to `https://ecrbeachstays.in/api/webhooks/razorpay` with the events `payment.authorized`, `payment.captured`,
 `payment.failed`, `refund.processed` and `refund.failed`. Put its secret in `RAZORPAY_WEBHOOK_SECRET`. Use test keys first.
 
 Test keys belong in `backend/.env.razorpay-test`, not in `.env`: a paid test booking in the real database would stay in the accounts.
@@ -91,9 +91,8 @@ from the website's address.
 
 ## Online
 
-The backend runs as a container on Cloudflare; see [the Cloudflare guide](../cloudflare/README.md). It must not sleep: releasing
-unpaid holds, emails and reminders run in the background. `cloudflare/worker.js` starts it, looks after it every minute and starts
-it again when it stops or hangs.
+The backend runs at Render on the free plan; see [the guide](../cloudflare/README.md). It must not sleep: releasing unpaid holds,
+emails and reminders run in the background. The website's Worker looks in on it every ten minutes to keep it awake.
 
 Every address may send 600 requests a minute, 30 of them to the forms that need no sign-in, and bodies up to 1 MB
 (`RequestLimits`). A question to the database ends after 30 seconds.

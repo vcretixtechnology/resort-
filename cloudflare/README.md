@@ -1,35 +1,38 @@
-# The website on Cloudflare
+# The website and the backend online
 
-Two parts, both published by Cloudflare after every push to `main`:
+Both free:
 
-| Part    | Name on Cloudflare    | Settings                 | Plan                                                                                            |
-| ------- | --------------------- | ------------------------ | ----------------------------------------------------------------------------------------------- |
-| Website | `ecr-beach-stays`     | `wrangler.jsonc`         | Free                                                                                            |
-| Backend | `ecr-beach-stays-api` | `backend/wrangler.jsonc` | Workers Paid, 5 dollars a month, plus about 7 to 8 dollars for a small server that never sleeps |
+| Part    | Where                                                | Settings                                | New version                                                 |
+| ------- | ---------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------- |
+| Website | Cloudflare, Worker `ecr-beach-stays`                 | `wrangler.jsonc`                        | by itself after every push to `main`                        |
+| Backend | Render, web service `ecr-beach-stays-api`, Frankfurt | `backend/Dockerfile`, dashboard (below) | Manual Deploy > Deploy latest commit, in Render's dashboard |
 
 Visitors only ever talk to the website. Addresses that start with `/api/` are passed on to the backend, so there is no second
 address to protect. Without the backend the website still works and asks guests to call or write on WhatsApp.
 
-## Build settings in the dashboard
+## Build settings of the website
 
-|                | Website                       | Backend                       |
-| -------------- | ----------------------------- | ----------------------------- |
-| Root directory | `/`                           | `backend`                     |
-| Build command  | `npm run build:cloudflare`    |                               |
-| Deploy command | `npx wrangler@4.177.0 deploy` | `npx wrangler@4.177.0 deploy` |
-| Watch paths    | all except `backend/*`        | `backend/*`                   |
+Root directory `/`, build command `npm run build:cloudflare`, deploy command `npx wrangler@4.177.0 deploy`, watch paths all except
+`backend/*`.
 
 `npm run build:cloudflare` cuts the films into pieces of 4 MB. Cloudflare takes files up to 25 MB, and iPhones only play films they
 can ask for in parts; `site.js` puts the pieces together again without any loss.
 
-## Switching the backend on
+## The backend at Render
 
-1. In the Cloudflare dashboard: Workers & Pages > Plans > Workers Paid.
-2. On the computer with `backend/.env`, in the folder `backend`: `npx wrangler@4.177.0 login`, then
-   `npx wrangler@4.177.0 deploy` (needs Docker; or connect the repository as in the table above).
-3. `node ../cloudflare/secrets.mjs` copies the values of `backend/.env` to Cloudflare. It never shows them.
-4. In `wrangler.jsonc` add the line `"services": [{ "binding": "API", "service": "ecr-beach-stays-api" }]` and push.
-5. Open `/api/public/config` on the website. It answers with `holdMinutes`.
+Render reads the public repository itself: branch `main`, root directory `backend`, language Docker, region Frankfurt, instance type
+Free, health check path `/actuator/health/liveness`. Environment:
+
+- `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `SUPABASE_URL`: as in `backend/.env`. Later also the `RAZORPAY_` and `WHATSAPP_` values.
+- `DB_POOL_SIZE` 5, `FRONTEND_URL` `https://ecrbeachstays.in`, `CORS_ORIGINS` the addresses of the website, separated by commas.
+- `SITE_KEY_HASH`: the SHA-256 of the secret `SITE_KEY` of the Worker. With it the backend believes the Worker which visitor is asking,
+  and counts requests for each visitor (`RequestLimits`). To change it, set both again.
+
+A free server has a tenth of a processor and 512 MB, and falls asleep after 15 minutes without a visitor. The Worker looks in on it
+every ten minutes (`crons` in `wrangler.jsonc`), so it stays awake; one service day and night fits into the 750 free hours a month.
+If it does start again, that takes about a minute, and the website asks guests to try again in a moment.
+
+Check: `/api/public/config` on the website answers with `holdMinutes`.
 
 ## The address
 
@@ -39,4 +42,4 @@ domain of `ecr-beach-stays`; `www` leads there with a redirect rule.
 ## A new address
 
 Add it as a custom domain of `ecr-beach-stays`, then change `NEXT_PUBLIC_SITE_URL` in `.env.production`, `FRONTEND_URL` and
-`CORS_ORIGINS` in `backend/wrangler.jsonc`, and the Site URL and redirect URLs in Supabase (Authentication > URL Configuration).
+`CORS_ORIGINS` at Render, and the Site URL and redirect URLs in Supabase (Authentication > URL Configuration).
