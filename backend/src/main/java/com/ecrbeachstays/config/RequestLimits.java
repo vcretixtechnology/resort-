@@ -53,6 +53,10 @@ class RequestLimits extends OncePerRequestFilter {
             hits.clear();
         }
         String who = visitor(req);
+        if (who == null) {
+            refuse(res, 403, "WRONG_ADDRESS", "Please use our website.");
+            return;
+        }
         // Razorpay reports many payments from the same few addresses: never refuse those
         boolean webhook = req.getRequestURI().startsWith("/api/webhooks/");
         boolean open = "POST".equals(req.getMethod()) && req.getRequestURI().startsWith("/api/public/");
@@ -69,13 +73,16 @@ class RequestLimits extends OncePerRequestFilter {
 
     /**
      * Every visitor of the website comes through its Worker (cloudflare/site.js), which names the real address and proves itself
-     * with a key. Only the SHA-256 of that key is known here.
+     * with a key. Only the SHA-256 of that key is known here. Online there is no other way in; without a hash (on a computer, in
+     * tests) everybody may ask directly.
+     *
+     * @return null for someone who goes around the website
      */
     private String visitor(HttpServletRequest req) {
+        if (siteKeyHash.isBlank()) return req.getRemoteAddr();
         String key = req.getHeader("X-Site-Key"), address = req.getHeader("X-Visitor");
-        boolean ours = !siteKeyHash.isBlank() && key != null && address != null && !address.isBlank()
-                && MessageDigest.isEqual(siteKeyHash.getBytes(UTF_8), sha256(key).getBytes(UTF_8));
-        return ours ? address : req.getRemoteAddr();
+        if (key == null || !MessageDigest.isEqual(siteKeyHash.getBytes(UTF_8), sha256(key).getBytes(UTF_8))) return null;
+        return address == null || address.isBlank() ? req.getRemoteAddr() : address;
     }
 
     static String sha256(String text) {

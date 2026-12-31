@@ -25,8 +25,8 @@ Free, health check path `/actuator/health/liveness`. Environment:
 
 - `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `SUPABASE_URL`: as in `backend/.env`. Later also the `RAZORPAY_` and `WHATSAPP_` values.
 - `DB_POOL_SIZE` 5, `FRONTEND_URL` `https://ecrbeachstays.in`, `CORS_ORIGINS` the addresses of the website, separated by commas.
-- `SITE_KEY_HASH`: the SHA-256 of the secret `SITE_KEY` of the Worker. With it the backend believes the Worker which visitor is asking,
-  and counts requests for each visitor (`RequestLimits`). To change it, set both again.
+- `SITE_KEY_HASH`: the SHA-256 of the secret `SITE_KEY` of the Worker. With it the backend knows that a request comes
+  from the website, refuses everything else, and counts requests for each visitor (`RequestLimits`). To change it, set both again.
 
 A free server has a tenth of a processor and 512 MB, and falls asleep after 15 minutes without a visitor. The Worker looks in on it
 every ten minutes (`crons` in `wrangler.jsonc`), so it stays awake; one service day and night fits into the 750 free hours a month.
