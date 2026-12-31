@@ -49,7 +49,7 @@ import {
   useAction,
   useLoad,
 } from "./ui";
-import { Accept } from "./Visit";
+import { Accept, ContactDetails } from "./Visit";
 
 const RoomView = dynamic(() => import("./Gallery").then((m) => m.RoomView));
 
@@ -578,19 +578,28 @@ export function useBooking(initial, step, open) {
     </div>
   );
   const broken = villa.error || config.error;
-  const problem = broken && (
+  // The website is online but its booking backend is not (cloudflare/site.js): said before anything is chosen
+  const notYet = broken?.code === "NOT_OPEN";
+  const problem = notYet ? (
     <>
       <Notice error={broken} />
-      <button
-        className="line"
-        onClick={() => {
-          villa.reload();
-          config.reload();
-        }}
-      >
-        Try again
-      </button>
+      <ContactDetails />
     </>
+  ) : (
+    broken && (
+      <>
+        <Notice error={broken} />
+        <button
+          className="line"
+          onClick={() => {
+            villa.reload();
+            config.reload();
+          }}
+        >
+          Try again
+        </button>
+      </>
+    )
   );
   // Crossed out: nothing is left. A dot: a room is taken, so the entire villa is not free, but a couple finds a room
   const sign = (d) =>
@@ -667,7 +676,7 @@ export function useBooking(initial, step, open) {
       ["Accommodation", "Guest details"].includes(step))
   )
     body = <Choices leave={leave} />;
-  else if (broken && step === "Accommodation") body = problem;
+  else if (notYet || (broken && step === "Accommodation")) body = problem;
   else if (step.startsWith("Check-"))
     body = (
       <>

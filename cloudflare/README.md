@@ -31,6 +31,11 @@ can ask for in parts; `site.js` puts the pieces together again without any loss.
 4. In `wrangler.jsonc` add the line `"services": [{ "binding": "API", "service": "ecr-beach-stays-api" }]` and push.
 5. Open `/api/public/config` on the website. It answers with `holdMinutes`.
 
+## The address
+
+`ecrbeachstays.in` is registered at HIOX and uses Cloudflare's name servers (`damien` and `mina.ns.cloudflare.com`). It is a custom
+domain of `ecr-beach-stays`; `www` leads there with a redirect rule.
+
 ## A new address
 
 Add it as a custom domain of `ecr-beach-stays`, then change `NEXT_PUBLIC_SITE_URL` in `.env.production`, `FRONTEND_URL` and

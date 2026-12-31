@@ -789,6 +789,29 @@ const {
       equal(await option(q, "Entire villa").isDisabled(), true, "no night");
     },
 
+    "before online booking opens the guest reads the owner's numbers at once":
+      async (visit) => {
+        const p = await visit({ quiet: [/503/] });
+        await p.route(API + "/api/**", (r) =>
+          r.fulfill({
+            status: 503,
+            contentType: "application/problem+json",
+            body: '{"status":503,"code":"NOT_OPEN","detail":"Online booking is not open yet."}',
+          }),
+        );
+        await p.goto(SITE + "/villas/moon-view-resorts");
+        await button(p, "Book This Villa").first().click();
+        await body(p, /Online booking is not open yet/);
+        equal(
+          [
+            await p.locator('dialog[open] a[href^="tel:"]').count(),
+            await p.locator("dialog[open] .days").count(),
+          ],
+          [2, 0],
+          "numbers instead of a calendar",
+        );
+      },
+
     "when the booking service cannot be reached the guest can try again":
       async (visit) => {
         const p = await visit({ quiet: [/ERR_FAILED/] });
