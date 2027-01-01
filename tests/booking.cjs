@@ -655,7 +655,11 @@ const {
       await button(p, "Edit guests").click();
       await title(p, "Guests");
       await body(p, /10 extra guests, 1 night\s*₹5,000/);
-      await body(p, /Each extra guest costs ₹500 a night/);
+      equal(
+        await p.locator("dialog[open] p").count(),
+        0,
+        "the numbers and the price, no text",
+      );
       for (let i = 0; i < 19; i++) await button(p, "Remove Adults").click();
       equal(await button(p, "Remove Adults").isDisabled(), true, "one guest");
       await button(p, "Continue").click();

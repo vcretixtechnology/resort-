@@ -30,7 +30,6 @@ import {
 } from "../lib/format";
 import {
   extraGuests,
-  guestsIncluded,
   loadNights,
   nightOf,
   openVillas,
@@ -544,15 +543,6 @@ export function useBooking(initial, step, open) {
   // ----- What is shown -----
   // More guests than the price includes may come, and each of them costs extra
   const extra = p?.extraAdultPrice > 0 && rupees(p.extraAdultPrice);
-  const roomRule = p?.dayPrice != null && (
-    <p>
-      One room is for {plural(p.dayGuests, "guest")}, and one guest pays the
-      same price.
-      {extra &&
-        roomMost(p) > p.dayGuests &&
-        ` Each extra guest costs ${extra}, up to ${plural(roomMost(p), "guest")} in a room.`}
-    </p>
-  );
   const summary = (
     <p>
       {v?.name} ·{" "}
@@ -819,25 +809,6 @@ export function useBooking(initial, step, open) {
             <strong>{rupees(more)}</strong>
           </div>
         )}
-        {visit
-          ? roomRule
-          : p && (
-              <p>
-                {p.wholeBookingEnabled && (
-                  <>
-                    {stayNights.length
-                      ? `The entire villa is for ${plural(included, "guest")} on these nights. `
-                      : `Entire villa: ${guestsIncluded(p)}. `}
-                    One guest pays the same price.{" "}
-                    {extra &&
-                      limit > included &&
-                      `Each extra guest costs ${extra} a night. `}
-                  </>
-                )}
-                {v.name} takes up to {plural(limit, "guest")}. For a larger
-                group, please <a href="/contact">contact us</a>.
-              </p>
-            )}
         <button className="primary" onClick={next}>
           Continue
         </button>
@@ -1037,7 +1008,6 @@ export function useBooking(initial, step, open) {
                   change={child}
                   max={roomMost(p) * (chosen.length || free.length) - ad}
                 />
-                {roomRule}
               </>
             )}
             {stay && p.addons.length > 0 && (

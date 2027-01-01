@@ -335,7 +335,8 @@ legend {
 div.filterBar {
   align-items: center;
 }
-.work .row + .primary {
+.work .row + .primary,
+dialog .row + .primary {
   margin-top: 18px;
 }
 .link {
