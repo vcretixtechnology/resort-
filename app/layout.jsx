@@ -29,6 +29,10 @@ const sans = localFont({
   variable: "--inter",
   adjustFontFallback: "Arial",
 });
+// Shows Google Search Console that the website is ours. Without it the website drops out of the owner's account there.
+export const metadata = {
+  verification: { google: "ik-WvnrbMpQRFpLmNLAI7aNuF6p55ppVibuYYaJmwWQ" },
+};
 export default function Layout({ children }) {
   return (
     <html

@@ -33,6 +33,7 @@ for (const page of pages) {
   if (!picture || !existsSync(join(out, picture.replace(origin, ""))))
     say("share picture " + picture);
   if (!html.includes('rel="icon" href="/favicon.ico')) say("icon");
+  if (!html.includes('name="google-site-verification"')) say("Google's tag");
   for (const [, href] of html.matchAll(/<a[^>]* href="(\/[^"#?]*)/g))
     if (!pages.includes(href)) say("dead link " + href);
   for (const [, facts] of html.matchAll(/ld\+json">(.*?)<\/script>/g))
