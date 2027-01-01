@@ -30,7 +30,14 @@ import {
 import { clip, film, list, photo, wideFilm, widths } from "../data";
 import { Loading } from "./ui";
 import { clock, plural, rupees } from "../lib/format";
-import { guestLimit, inOwnWords, visitHours, weekPrices } from "../lib/villas";
+import {
+  guestsIncluded,
+  inOwnWords,
+  roomMost,
+  visitHours,
+  weekPrices,
+  wholeStay,
+} from "../lib/villas";
 import { Clip, upright } from "./Film";
 import { fromPrice } from "./Booking";
 import { Sunset } from "./Sunset";
@@ -188,8 +195,8 @@ export function Prices({ of: p, loading }) {
                 <li key={nights}>
                   <span>
                     {nights}
-                    {guests !== p.maxGuests && (
-                      <small>Up to {plural(guests, "guest")}</small>
+                    {guests !== p.baseGuests && (
+                      <small>{plural(guests, "guest")} included</small>
                     )}
                   </span>
                   <strong>{rupees(price)}</strong>
@@ -218,12 +225,26 @@ export function Prices({ of: p, loading }) {
             )}
             <li>
               <span>
-                {guestLimit(p)}
+                {guestsIncluded(p)}
                 <small>
-                  More guests cost extra: <a href="/contact">contact us</a>
+                  Up to {plural(wholeStay(p, []).most, "guest")}. More:{" "}
+                  <a href="/contact">contact us</a>
                 </small>
               </span>
             </li>
+            {p.extraAdultPrice > 0 && (
+              <li>
+                <span>
+                  Each extra guest
+                  <small>
+                    {p.dayPrice != null
+                      ? `A night, or the day in a couple room (up to ${roomMost(p)} guests)`
+                      : "A night"}
+                  </small>
+                </span>
+                <strong>{rupees(p.extraAdultPrice)}</strong>
+              </li>
+            )}
           </ul>
         </div>
         {p.amenities?.length > 0 && (
@@ -336,7 +357,7 @@ function House({ villa: v, price, side, book }) {
         <div>
           <h3>Your stay</h3>
           <Cost of={price} />
-          {price && <p className="cost">{guestLimit(price)}</p>}
+          {price && <p className="cost">{guestsIncluded(price)}</p>}
           <div className="acts">
             <a className="solid" href={to}>
               See {v.name}

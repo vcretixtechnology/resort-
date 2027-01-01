@@ -587,8 +587,7 @@ const {
     "every night has its own price and its own number of guests": async (
       visit,
     ) => {
-      // Too many guests for the night is a refusal of the backend, shown to the guest
-      const p = await visit({ quiet: [/422.*quote/] });
+      const p = await visit();
       await register(p, "Night Counter");
       await p.goto(SITE + "/villas/vnct-28");
       const lines = p.locator("#prices .costs").first().locator("li");
@@ -598,7 +597,7 @@ const {
         [
           "Monday to Thursday ₹8,000",
           "Friday ₹9,000",
-          "Saturday Up to 15 guests ₹10,000",
+          "Saturday 15 guests included ₹10,000",
           "Sunday ₹8,000",
         ],
         "price list",
@@ -608,7 +607,7 @@ const {
       while (weekday(friday) !== 5) friday = addDays(friday, 1);
       await button(p, "Book This Villa").first().click();
       await dates(p, friday, addDays(friday, 2), true); // Friday and Saturday night
-      await body(p, /Up to 10 guests · ₹9,000 to ₹10,000 a night/);
+      await body(p, /10 guests included · ₹9,000 to ₹10,000 a night/);
       equal(
         (await p.locator("dialog[open] .total span").innerText()).trim(),
         "₹19,000",
@@ -635,16 +634,32 @@ const {
         await title(p, "Accommodation");
         return Number(n);
       };
+      // Twenty may come: fifteen are included on Saturday night and ten on Friday night, each one more costs ₹500
+      const costs = async (line, total) => {
+        await body(p, line);
+        equal(
+          (await p.locator("dialog[open] .total span").innerText()).trim(),
+          total,
+          "with extra guests",
+        );
+      };
       equal(
         await most(addDays(friday, 1), addDays(friday, 2)),
-        15,
+        20,
         "Saturday night",
       );
-      await p.locator("dialog[open] .total").waitFor();
-      // The fifteen stay chosen, but no other night takes them
-      equal(await most(friday, addDays(friday, 1)), 15, "still chosen");
-      await body(p, /This choice fits up to 10 guests/);
-      equal(await button(p, "Continue").isDisabled(), true, "cannot go on");
+      await costs(/5 extra guests x 1 night\s*₹2,500/, "₹12,500");
+      equal(await most(friday, addDays(friday, 1)), 20, "Friday night");
+      await costs(/10 extra guests x 1 night\s*₹5,000/, "₹14,000");
+      // One guest pays the price of the villa as well
+      await button(p, "Edit guests").click();
+      await title(p, "Guests");
+      await body(p, /10 extra guests, 1 night\s*₹5,000/);
+      await body(p, /Each extra guest costs ₹500 a night/);
+      for (let i = 0; i < 19; i++) await button(p, "Remove Adults").click();
+      equal(await button(p, "Remove Adults").isDisabled(), true, "one guest");
+      await button(p, "Continue").click();
+      await costs(/Entire property x 1 night\(s\)\s*₹9,000/, "₹9,000");
     },
 
     "after the dates: entire villa or couple room, and what is taken": async (
@@ -684,6 +699,28 @@ const {
         "₹1,500",
         "price of the day",
       );
+      // A room is for two; the third and the fourth guest cost ₹500 each, and a fifth needs another room
+      const total = (rupees) =>
+        p
+          .locator("dialog[open] .total", { hasText: rupees })
+          .getByText(rupees, { exact: true })
+          .waitFor();
+      await button(p, "Add Adults").click();
+      await total("₹2,000");
+      await button(p, "Add Children").click();
+      await total("₹2,500");
+      await body(p, /2 extra guests\s*₹1,000/);
+      for (const more of ["Add Adults", "Add Children"])
+        equal(await button(p, more).isDisabled(), true, "four in a room");
+      await room(p, "Room 2").check();
+      await total("₹3,000"); // four guests in two rooms are no extra guests
+      await room(p, "Room 2").uncheck();
+      await button(p, "Remove Children").click();
+      await button(p, "Remove Adults").click();
+      await button(p, "Remove Adults").click();
+      await total("₹1,500"); // one guest pays the same price
+      await button(p, "Add Adults").click();
+      await total("₹1,500");
       // Every room shows its photos over the whole screen; closing them leads back to the choice
       await button(p, "View room: Room 2").click();
       const viewer = p.locator("dialog.viewer[open]");
@@ -706,11 +743,13 @@ const {
       );
       // The guest may still change over to the entire villa and back
       await button(p, "Change stay").click();
-      await option(p, "Entire villa").getByText("a night, up to").waitFor();
+      await option(p, "Entire villa")
+        .getByText("a night for 10 guests, each extra guest ₹500")
+        .waitFor();
       await option(p, "Entire villa").click();
       await title(p, "Guests");
       await button(p, "Continue").click();
-      await body(p, /Up to 10 guests/);
+      await body(p, /10 guests included/);
       await button(p, "Change stay").click();
       await option(p, "Couple room").click();
       await room(p, "Room 1").check();

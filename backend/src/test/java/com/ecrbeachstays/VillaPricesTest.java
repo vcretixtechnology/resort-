@@ -24,9 +24,11 @@ class VillaPricesTest extends ApiTest {
 
     @BeforeEach
     void load() throws Exception {
-        String file = Files.readString(Path.of("data/villas-2026-12-30.sql"));
+        String file = Files.readString(Path.of("data/villas-2026-12-30.sql")),
+                extraGuests = Files.readString(Path.of("src/main/resources/db/migration/V9__extra_guests.sql"));
         try (Connection c = PG.getPostgresDatabase().getConnection()) {
             c.createStatement().execute(file); // before every test, because running it again must change nothing
+            c.createStatement().execute(extraGuests); // in the live database the villas were there before this migration
         }
     }
 
@@ -91,19 +93,42 @@ class VillaPricesTest extends ApiTest {
     }
 
     @Test
-    void tenGuestsAndFifteenOnSaturdayNight() {
-        for (String slug : NIGHTS.keySet()) {
+    void tenGuestsAreIncludedFifteenOnSaturdayNightAndEachOneMoreCosts500() {
+        NIGHTS.forEach((slug, prices) -> {
             Villa v = own(slug);
-            boolean fifteen = Set.of("chess-villa", "anu-garden", "white-villa").contains(slug);
+            int onSaturday = Set.of("chess-villa", "anu-garden", "white-villa").contains(slug) ? 15 : 10;
             LocalDate saturday = monday.plusDays(5);
-            quote(group(v, monday, 1, 11)).fails(422, "OVER_CAPACITY");
-            assertThat(quote(group(v, saturday, 1, 11)).status()).as(slug).isEqualTo(fifteen ? 200 : 422);
-            quote(group(v, saturday, 1, 16)).fails(422, "OVER_CAPACITY");
-            // Friday and Sunday night take ten, so a longer stay does too
-            quote(group(v, saturday.minusDays(1), 2, 11)).fails(422, "OVER_CAPACITY");
-            quote(group(v, saturday, 2, 11)).fails(422, "OVER_CAPACITY");
-        }
-        assertThat(total(quote(group(own("chess-villa"), monday.plusDays(5), 1, 15)))).isEqualTo(2_000_000); // included, no extra charge
+            for (int guests = 1; guests <= 20; guests++) { // one guest pays what ten pay
+                assertThat(total(quote(group(v, monday, 1, guests)))).as(slug + " Monday, " + guests)
+                        .isEqualTo(prices.get(0) * 100L + Math.max(0, guests - 10) * 50_000L);
+                assertThat(total(quote(group(v, saturday, 1, guests)))).as(slug + " Saturday, " + guests)
+                        .isEqualTo(prices.get(5) * 100L + Math.max(0, guests - onSaturday) * 50_000L);
+            }
+            quote(group(v, monday, 1, 21)).fails(422, "OVER_CAPACITY");
+            quote(group(v, saturday, 1, 21)).fails(422, "OVER_CAPACITY");
+            // Saturday and Sunday night, each with its own number of included guests
+            assertThat(total(quote(group(v, saturday, 2, 17)))).as(slug)
+                    .isEqualTo((prices.get(5) + prices.get(6)) * 100L + (17 - onSaturday + 7) * 50_000L);
+        });
+    }
+
+    @Test
+    void theExtraGuestsAreNamedInThePriceAndInTheAdvance() {
+        Villa v = own("white-villa");
+        var s = group(v, monday, 2, 11);
+        s.put("children", 1); // a child is a guest as well
+        var q = quote(s).ok().body().path("quote");
+        assertThat(q.path("lines").get(1).path("label").asString()).isEqualTo("2 extra guests x 2 nights");
+        assertThat(q.path("lines").get(1).path("amount").asLong()).isEqualTo(200_000);
+        assertThat(q.path("total").asLong()).isEqualTo(2_200_000);
+        assertThat(q.path("advanceDue").asLong()).isEqualTo(1_100_000);
+        assertThat(extraLine(group(v, monday.plusDays(5), 2, 12))).isEqualTo("2 extra guests x 1 night"); // Saturday includes them, Sunday does not
+        assertThat(extraLine(group(v, monday.plusDays(5), 2, 17))).isEqualTo("Up to 7 extra guests, night by night");
+        assertThat(quote(group(v, monday, 2, 10)).ok().body().path("quote").path("lines").size()).isEqualTo(1);
+    }
+
+    private String extraLine(Map<String, Object> stay) {
+        return quote(stay).ok().body().path("quote").path("lines").get(1).path("label").asString();
     }
 
     @Test
@@ -117,11 +142,18 @@ class VillaPricesTest extends ApiTest {
                 continue;
             }
             assertThat(total(quote(visit(v, v.rooms().subList(0, 1), monday.plusDays(5))))).as(slug).isEqualTo(price * 100L);
-            var two = visit(v, v.rooms().subList(0, 2), monday);
-            two.put("adults", 4);
-            assertThat(total(quote(two))).as(slug).isEqualTo(price * 200L);
-            two.put("adults", 5);
-            quote(two).fails(422, "OVER_CAPACITY");
+            for (int rooms = 1; rooms <= 2; rooms++) { // a room is for two, the third and the fourth guest pay 500 each
+                var visit = visit(v, v.rooms().subList(0, rooms), monday);
+                for (int guests = 1; guests <= 4 * rooms; guests++) {
+                    visit.put("adults", guests);
+                    var q = quote(visit).ok().body().path("quote");
+                    assertThat(q.path("total").asLong()).as(slug + ", " + rooms + " rooms, " + guests)
+                            .isEqualTo(price * 100L * rooms + Math.max(0, guests - 2 * rooms) * 50_000L);
+                    assertThat(q.path("advanceDue").asLong()).isEqualTo(50_000L * rooms);
+                }
+                visit.put("adults", 4 * rooms + 1);
+                quote(visit).fails(422, "OVER_CAPACITY");
+            }
         }
     }
 

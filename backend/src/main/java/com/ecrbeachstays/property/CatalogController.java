@@ -65,7 +65,7 @@ class CatalogController {
         if ((checkIn == null) != (checkOut == null)) throw ApiException.invalid("INVALID_DATES", "Please choose both dates");
         if (checkIn != null && !checkOut.isAfter(checkIn)) throw ApiException.invalid("INVALID_DATES", "Check-out must be after check-in");
         List<Map<String, Object>> found = db.rows("""
-                select p.id, p.slug, p.name, p.city, p.amenities, p.max_guests, p.whole_booking_enabled, p.room_booking_enabled,
+                select p.id, p.slug, p.name, p.city, p.amenities, p.max_guests, p.base_guests, p.whole_booking_enabled, p.room_booking_enabled,
                        p.latitude, p.longitude, p.night_rates, p.day_price,
                        (select count(*) from ecr.rooms r where r.property_id = p.id and r.status <> 'ARCHIVED') as room_count,
                        (select round(avg(rating), 1) from ecr.reviews v where v.property_id = p.id and v.visible) as rating,

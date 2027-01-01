@@ -49,7 +49,7 @@ export const inOwnWords = (v, home) => {
   };
 };
 
-// ----- What a night costs and how many guests it takes. Nights are counted from 1, Monday, to 7, Sunday. -----
+// ----- What a night costs, how many guests its price includes and how many may come. Nights: 1, Monday, to 7, Sunday. -----
 export const nightNames = [
   "Monday",
   "Tuesday",
@@ -60,12 +60,14 @@ export const nightNames = [
   "Sunday",
 ];
 export const nightOf = (p, n) => {
-  const own = p.nightRates?.find((r) => r.night === n);
+  const own = p.nightRates?.find((r) => r.night === n),
+    guests = own?.guests ?? p.baseGuests;
   return {
     price:
       own?.price ??
       (p.weekendDays?.includes(n) ? p.weekendPrice : p.weekdayPrice),
-    guests: own?.guests ?? p.maxGuests,
+    guests,
+    most: Math.max(p.maxGuests, guests),
   };
 };
 /** The week as few lines: [["Monday to Thursday", { price, guests }], ["Friday", …], …] */
@@ -92,20 +94,34 @@ export function wholeStay(p, dates) {
     prices = nights.map((n) => n.price);
   return {
     guests: dates.length ? Math.min(...guests) : Math.max(...guests),
+    most: Math.min(...nights.map((n) => n.most)),
     low: Math.min(...prices),
     high: Math.max(...prices),
   };
 }
-/** "Up to 10 guests, 15 on Saturday night" */
-export function guestLimit(p) {
-  const more = (p.nightRates || []).filter((r) => r.guests > p.maxGuests);
+/** "10 guests included, 15 on Saturday night" */
+export function guestsIncluded(p) {
+  const usual = p.baseGuests ?? p.maxGuests,
+    more = (p.nightRates || []).filter((r) => r.guests > usual);
   return (
-    "Up to " +
-    plural(p.maxGuests, "guest") +
+    plural(usual, "guest") +
+    " included" +
     more
       .map((r) => `, ${r.guests} on ${nightNames[r.night - 1]} night`)
       .join("")
   );
+}
+/** The most guests in one couple room by the day; its price is for `dayGuests` of them. */
+export const roomMost = (p) =>
+  Math.max(p.dayGuests, ...p.rooms.map((r) => r.capacity));
+/** Whoever comes beyond the included places pays extra, adults first: the backend's rule for one night or one day visit. */
+export function extraGuests(p, included, adults, children) {
+  const all = Math.max(0, adults + children - included),
+    grown = Math.max(0, adults - included);
+  return {
+    count: all,
+    price: grown * p.extraAdultPrice + (all - grown) * p.extraChildPrice,
+  };
 }
 export const visitHours = (p) => clock(p.dayFrom) + " to " + clock(p.dayUntil);
 

@@ -146,7 +146,7 @@ const priceFields = [
   night("fridayPrice", "Friday"),
   night("saturdayPrice", "Saturday"),
   night("sundayPrice", "Sunday"),
-  number("saturdayGuests", "Most guests on Saturday night", {
+  number("saturdayGuests", "Guests included on Saturday night", {
     required: false,
     min: 1,
     max: 200,

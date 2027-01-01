@@ -118,10 +118,11 @@ public class LocalStack {
         }
         // One villa as the owner sells them: whole only, own prices for single nights, and rooms by the day
         db.update("""
-                update ecr.properties set room_booking_enabled = false, base_guests = 10, weekday_price = 800000, weekend_price = 1000000, weekend_days = '{6}',
+                update ecr.properties set room_booking_enabled = false, base_guests = 10, max_guests = 20, extra_child_price = 50000, weekday_price = 800000, weekend_price = 1000000, weekend_days = '{6}',
                   night_rates = '[{"night":5,"price":900000,"guests":null},{"night":6,"price":null,"guests":15}]', tax_percent = 0,
                   day_price = 150000, day_advance = 50000, day_from = '06:00', day_until = '22:00', amenities = '{Pool access,Kitchen,Wi-Fi,TV}'
                 where slug = 'vnct-28'""");
+        db.update("update ecr.rooms set capacity = 4 where property_id = (select id from ecr.properties where slug = 'vnct-28')");
     }
 
     private static User add(String email, String password, String name, boolean confirmed) {

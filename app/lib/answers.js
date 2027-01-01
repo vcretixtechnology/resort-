@@ -16,9 +16,12 @@ import {
   weekdayDate,
 } from "./format";
 import {
+  extraGuests,
+  guestsIncluded,
   inOwnWords,
   nightNames,
   nightOf,
+  roomMost,
   siteVilla,
   visitHours,
   weekPrices,
@@ -443,6 +446,15 @@ async function pay(q) {
 }
 
 const hasRooms = (p) => p.dayPrice != null;
+/** "each extra guest ₹500 a night, up to 20 guests" */
+const extraWords = (p) =>
+  p.extraAdultPrice > 0 && p.maxGuests > p.baseGuests
+    ? `each extra guest ${rupees(p.extraAdultPrice)} a night, up to ${p.maxGuests} guests`
+    : "";
+const extraRoomWords = (p) =>
+  hasRooms(p) && p.extraAdultPrice > 0 && roomMost(p) > p.dayGuests
+    ? `each extra guest ${rupees(p.extraAdultPrice)}, up to ${roomMost(p)} guests in a room`
+    : "";
 async function couple(q) {
   const villas = await every(q.slugs),
     rooms = villas.filter(hasRooms);
@@ -471,6 +483,7 @@ async function couple(q) {
         (p) => `advance ${rupees(p.dayAdvance)} for each room`,
         "In every one of them: ",
       ),
+      together(rooms, extraRoomWords, "In every one of them: "),
     ),
     {
       name: "Is a room free?",
@@ -541,7 +554,7 @@ async function facility(q) {
 
 /** Often asked, but not known here, unless the owner writes it among the facilities of a villa. */
 const UNSURE =
-  /food|breakfast|lunch|dinner|\bmeals?\b|\bveg\b|non.?veg|\bbbq\b|barbe[cq]ue?|cater|decorat|wedding|marriage|\bpart(?:y|ies)\b|birthday|\bevents?\b|shoot|\bdj\b|alcohol|drink|liquor|beer|smok|hookah|\bpets?\b|\bdogs?\b|\bcats?\b|campfire|bonfire|pick.?up|\bcabs?\b|\btaxi\b|transport|extra (?:bed|person|mattress|guests?|people)|caretaker|\bchef\b|cleaning|\bid\b|proof|aa?dha+r|passport|jacuzzi|\blift\b|elevator|power|generator|inverter|towels?|room service|\bgym\b|\bspa\b|massage|discount|offers?\b|coupon|visitors?|outsiders?/;
+  /food|breakfast|lunch|dinner|\bmeals?\b|\bveg\b|non.?veg|\bbbq\b|barbe[cq]ue?|cater|decorat|wedding|marriage|\bpart(?:y|ies)\b|birthday|\bevents?\b|shoot|\bdj\b|alcohol|drink|liquor|beer|smok|hookah|\bpets?\b|\bdogs?\b|\bcats?\b|campfire|bonfire|pick.?up|\bcabs?\b|\btaxi\b|transport|extra (?:bed|mattress)|caretaker|\bchef\b|cleaning|\bid\b|proof|aa?dha+r|passport|jacuzzi|\blift\b|elevator|power|generator|inverter|towels?|room service|\bgym\b|\bspa\b|massage|discount|offers?\b|coupon|visitors?|outsiders?/;
 async function unknown(q) {
   const word = q.rest.match(UNSURE)[0].replace(/s$/, "");
   const known = together(await every(q.slugs), (p) =>
@@ -558,29 +571,26 @@ async function unknown(q) {
 async function guests(q) {
   const villas = (await every(q.slugs)).filter((p) => p.wholeBookingEnabled),
     n = q.guests ? q.guests.adults + q.guests.children : 0;
-  const nights = (p, enough) =>
-    nightNames.filter((_, i) => enough(nightOf(p, i + 1).guests));
+  const rooms = villas.filter(hasRooms),
+    more = [
+      together(villas, extraWords),
+      "One guest pays the same price.",
+      together(
+        rooms,
+        (p) =>
+          [`${p.dayGuests} guests`, extraRoomWords(p)]
+            .filter(Boolean)
+            .join(", "),
+        "Couple rooms: ",
+      ).map((x) => (rooms.length === 1 ? "Couple room, " + x : x)),
+    ];
   if (!n)
     return say(
-      lines(
-        "Most guests in the entire villa:",
-        together(villas, (p) => {
-          const more = nights(p, (g) => g > p.maxGuests);
-          return (
-            p.maxGuests +
-            more
-              .map(
-                (d, i) =>
-                  `, ${nightOf(p, nightNames.indexOf(d) + 1).guests} on ${d} night`,
-              )
-              .join("")
-          );
-        }),
-        "A couple room is for 2 guests.",
-      ),
+      lines("The entire villa:", together(villas, guestsIncluded), more),
+      ask("Price"),
     );
   const fit = together(villas, (p) => {
-    const some = nights(p, (g) => g >= n);
+    const some = nightNames.filter((_, i) => nightOf(p, i + 1).most >= n);
     return some.length === 7
       ? "every night"
       : some.length
@@ -589,7 +599,13 @@ async function guests(q) {
   });
   return fit.length
     ? say(
-        lines(`${n} guests fit in the entire villa here:`, fit),
+        lines(
+          `${n} guests fit in the entire villa here:`,
+          fit,
+          "",
+          together(villas, guestsIncluded),
+          together(villas, extraWords),
+        ),
         ask(
           "Free dates",
           (q.slugs.length === 1 ? villas[0].name + " " : "") +
@@ -597,7 +613,7 @@ async function guests(q) {
         ),
       )
     : unsure(
-        `${q.slugs.length ? villas.map((p) => p.name).join(", ") + " is" : "Our villas are"} not listed for ${n} guests. The most is ${Math.max(...villas.map((p) => wholeStay(p, []).guests))}. Please ask the owner.`,
+        `${q.slugs.length ? villas.map((p) => p.name).join(", ") + " is" : "Our villas are"} not listed for ${n} guests. The most is ${Math.max(...villas.map((p) => wholeStay(p, []).most))}. Please ask the owner.`,
         q,
       );
 }
@@ -627,11 +643,11 @@ async function price(q) {
         .map((p, i) => [
           (i ? "\n" : "") + p.name + ", entire villa, one night:",
           ...weekPrices(p).map(
-            ([days, n]) =>
-              `${days}: ${rupees(n.price)}, up to ${n.guests} guests`,
+            ([days, n]) => `${days}: ${rupees(n.price)} for ${n.guests} guests`,
           ),
+          extraWords(p).replace(/^e/, "E"),
           hasRooms(p) &&
-            `Couple room by the day, ${visitHours(p)}: ${rupees(p.dayPrice)}`,
+            `Couple room by the day, ${visitHours(p)}: ${rupees(p.dayPrice)}${extraRoomWords(p) && ", " + extraRoomWords(p)}`,
           q.couple && !hasRooms(p) && "It is let as an entire villa only.",
           `Advance: ${p.advancePercent} % for the entire villa${hasRooms(p) && p.dayAdvance ? ", " + rupees(p.dayAdvance) + " for a room" : ""}`,
         ])
@@ -788,7 +804,15 @@ async function period(q) {
   }
 
   const villas = all.filter((p) => p.wholeBookingEnabled);
-  const room = (p, day) => nightOf(p, weekday(day) || 7).guests;
+  const room = (p, day) => nightOf(p, weekday(day) || 7).most,
+    included = (p, day) => nightOf(p, weekday(day) || 7).guests;
+  /** The price of a free night for this group: extra guests and their tax are added to what the calendar names. */
+  const cost = (p, d) =>
+    sure(d.price) +
+    Math.round(
+      extraGuests(p, included(p, d.date), group.adults, group.children).price *
+        (1 + (p.taxPercent || 0) / 100),
+    );
   // Too many for these nights: the nights that take the group
   if (q.guests && !villas.some((p) => days.some((d) => room(p, d) >= n)))
     return guests(q);
@@ -800,13 +824,13 @@ async function period(q) {
     q.guests && room(p, d.date) < n
       ? { no: `only up to ${room(p, d.date)} guests` }
       : d.wholeAvailable
-        ? { free: true, price: sure(d.price) }
+        ? { free: true, price: cost(p, d) }
         : { no: "not free" };
   /** A longer time in one line: "₹10,000 to ₹20,000, not free on 5 Jan" */
   const summary = (p, i) => {
     const fit = found[i].filter((d) => !q.guests || room(p, d.date) >= n),
       free = fit.filter((d) => d.wholeAvailable),
-      prices = free.map((d) => sure(d.price)),
+      prices = free.map((d) => cost(p, d)),
       low = Math.min(...prices),
       high = Math.max(...prices);
     if (!fit.length) return `not for ${n} guests on these nights`;
@@ -841,17 +865,18 @@ async function period(q) {
   );
   if (villas.length === 1) {
     const [p] = villas,
-      limits = new Set(days.map((d) => room(p, d)));
+      limits = new Set(days.map((d) => included(p, d)));
     return say(
       lines(
         `${p.name}, entire villa${forGuests}, ${title}:`,
         days.length <= EACH
           ? found[0].map((d) => {
               const x = night(p, d);
-              return `${weekdayDate(d.date)}: ${x.free ? `free, ${rupees(x.price)}${limits.size > 1 ? `, up to ${room(p, d.date)} guests` : ""}` : x.no}`;
+              return `${weekdayDate(d.date)}: ${x.free ? `free, ${rupees(x.price)}${limits.size > 1 ? `, ${included(p, d.date)} guests included` : ""}` : x.no}`;
             })
           : summary(p, 0),
-        `Prices are for one night.${limits.size === 1 ? ` Up to ${[...limits][0]} guests.` : ""} Advance ${p.advancePercent} %.`,
+        `Prices are for one night.${limits.size === 1 ? ` ${[...limits][0]} guests are included.` : ""} Advance ${p.advancePercent} %.`,
+        extraWords(p) && `${extraWords(p)}.`.replace(/^e/, "E"),
         shortest,
         more,
       ),
@@ -943,7 +968,7 @@ async function stay(q) {
       return say(
         lines(
           `Yes, ${p.name} is free ${when}.`,
-          `Entire villa for ${nights}: ${rupees(row.whole.total)}, up to ${wholeStay(p, nightList(q.dates)).guests} guests. Advance ${p.advancePercent} %.`,
+          `Entire villa for ${nights}: ${rupees(row.whole.total)}, ${wholeStay(p, nightList(q.dates)).guests} guests included. Advance ${p.advancePercent} %.`,
           roomLine,
         ),
         book(row),
@@ -1115,7 +1140,7 @@ const topics = [
       !q.dates &&
       !q.period &&
       (q.guests ||
-        /how many (people|persons?|guests?|members?|can)|capacity|max(imum)?\b|(people|persons?|guests?|members?) (are )?allowed|\blimit\b/.test(
+        /how many (people|persons?|guests?|members?|can)|(extra|additional|more) (persons?|people|guests?|members?|adults?|heads?)|capacity|max(imum)?\b|(people|persons?|guests?|members?) (are )?allowed|\blimit\b/.test(
           q.rest,
         )),
     guests,

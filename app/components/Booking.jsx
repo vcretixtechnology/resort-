@@ -29,8 +29,11 @@ import {
   weekday,
 } from "../lib/format";
 import {
+  extraGuests,
   loadNights,
+  nightOf,
   openVillas,
+  roomMost,
   siteVilla,
   timesText,
   villaDetails,
@@ -74,7 +77,6 @@ export function Choices({ leave }) {
           <img src={photo(v.photos[0])} alt="" />
           <span>
             {v.name}
-            {open[v.slug] && <small>{fromPrice(open[v.slug])}</small>}
             {open[v.slug]?.dayPrice > 0 && (
               <small>Couple 1BHK {rupees(open[v.slug].dayPrice)} by day</small>
             )}
@@ -539,6 +541,17 @@ export function useBooking(initial, step, open) {
     });
 
   // ----- What is shown -----
+  // More guests than the price includes may come, and each of them costs extra
+  const extra = p?.extraAdultPrice > 0 && rupees(p.extraAdultPrice);
+  const roomRule = p?.dayPrice != null && (
+    <p>
+      One room is for {plural(p.dayGuests, "guest")}, and one guest pays the
+      same price.
+      {extra &&
+        roomMost(p) > p.dayGuests &&
+        ` Each extra guest costs ${extra}, up to ${plural(roomMost(p), "guest")} in a room.`}
+    </p>
+  );
   const summary = (
     <p>
       {v?.name} ·{" "}
@@ -770,13 +783,24 @@ export function useBooking(initial, step, open) {
     const limit = !p
       ? 50
       : visit
-        ? p.dayGuests * p.rooms.length
+        ? roomMost(p) * p.rooms.length
         : Math.max(
-            p.wholeBookingEnabled ? wholeStay(p, stayNights).guests : 0,
+            p.wholeBookingEnabled ? wholeStay(p, stayNights).most : 0,
             p.roomBookingEnabled
               ? p.rooms.reduce((n, r) => n + r.capacity, 0)
               : 0,
           );
+    const included = p && wholeStay(p, stayNights).guests;
+    // For all chosen nights together, as the price will name it
+    const more =
+      p && !visit && p.wholeBookingEnabled
+        ? stayNights.reduce(
+            (sum, d) =>
+              sum +
+              extraGuests(p, nightOf(p, weekday(d) || 7).guests, ad, ch).price,
+            0,
+          )
+        : 0;
     body = (
       <>
         <Stepper
@@ -787,14 +811,31 @@ export function useBooking(initial, step, open) {
           max={limit - ch}
         />
         <Stepper label="Children" value={ch} change={child} max={limit - ad} />
-        {p && (
-          <p>
-            {v.name} takes up to {plural(limit, "guest")}
-            {!visit && stayNights.length > 0 && " on these nights"}. For a
-            larger group, please <a href="/contact">contact us</a>: extra guests
-            cost extra.
-          </p>
+        {more > 0 && (
+          <div className="row">
+            {plural(extraGuests(p, included, ad, ch).count, "extra guest")},{" "}
+            {plural(stayNights.length, "night")}
+            <strong>{rupees(more)}</strong>
+          </div>
         )}
+        {visit
+          ? roomRule
+          : p && (
+              <p>
+                {p.wholeBookingEnabled && (
+                  <>
+                    The entire villa is for {plural(included, "guest")}
+                    {stayNights.length > 0 && " on these nights"}, and one guest
+                    pays the same price.{" "}
+                    {extra &&
+                      limit > included &&
+                      `Each extra guest costs ${extra} a night. `}
+                  </>
+                )}
+                {v.name} takes up to {plural(limit, "guest")}. For a larger
+                group, please <a href="/contact">contact us</a>.
+              </p>
+            )}
         <button className="primary" onClick={next}>
           Continue
         </button>
@@ -837,8 +878,9 @@ export function useBooking(initial, step, open) {
               <span>
                 Entire villa
                 <small>
-                  {nightly(wholeStay(p, stayNights))} a night, up to{" "}
-                  {wholeStay(p, stayNights).guests} guests
+                  {nightly(wholeStay(p, stayNights))} a night for{" "}
+                  {plural(wholeStay(p, stayNights).guests, "guest")}
+                  {extra && `, each extra guest ${extra}`}
                 </small>
                 <small>
                   {full
@@ -859,6 +901,10 @@ export function useBooking(initial, step, open) {
               onClick={() => {
                 tell("");
                 setKind("COUPLE");
+                if (ad + ch > roomMost(p) * p.rooms.length) {
+                  adult(2);
+                  child(0);
+                }
               }}
             >
               <img src={photo(v.rooms[0])} alt="" />
@@ -867,6 +913,9 @@ export function useBooking(initial, step, open) {
                 <small>
                   {rupees(p.dayPrice)} a room for {plural(p.dayGuests, "guest")}
                   , day only
+                  {extra &&
+                    roomMost(p) > p.dayGuests &&
+                    `, each extra guest ${extra}`}
                 </small>
                 <small>
                   {coupleFree
@@ -903,7 +952,7 @@ export function useBooking(initial, step, open) {
                     Entire villa
                     <small>
                       {wholeFree
-                        ? `Up to ${wholeStay(p, stayNights).guests} guests · ${nightly(wholeStay(p, stayNights))} a night`
+                        ? `${plural(wholeStay(p, stayNights).guests, "guest")} included · ${nightly(wholeStay(p, stayNights))} a night`
                         : "Already booked for these dates"}
                     </small>
                   </span>
@@ -938,7 +987,7 @@ export function useBooking(initial, step, open) {
                                 ? "Already booked on this day"
                                 : "Already booked for these dates"
                               : visit
-                                ? `Up to ${p.dayGuests} guests · ${rupees(p.dayPrice)} for the day`
+                                ? `${plural(p.dayGuests, "guest")} included · ${rupees(p.dayPrice)} for the day`
                                 : `Up to ${r.capacity} guests · from ${rupees(r.weekdayPrice)} a night`}
                           </small>
                           {r.description && (
@@ -971,6 +1020,24 @@ export function useBooking(initial, step, open) {
                 })}
             </fieldset>
             {viewed && <RoomView {...viewed} close={() => view(null)} />}
+            {visit && free.length > 0 && (
+              <>
+                <Stepper
+                  label="Adults"
+                  value={ad}
+                  change={adult}
+                  min={1}
+                  max={roomMost(p) * (chosen.length || free.length) - ch}
+                />
+                <Stepper
+                  label="Children"
+                  value={ch}
+                  change={child}
+                  max={roomMost(p) * (chosen.length || free.length) - ad}
+                />
+                {roomRule}
+              </>
+            )}
             {stay && p.addons.length > 0 && (
               <details>
                 <summary>Add extras</summary>
@@ -1022,9 +1089,11 @@ export function useBooking(initial, step, open) {
                   Change stay
                 </button>
               )}
-              <button className="line" onClick={() => open("Guests")}>
-                Edit guests
-              </button>
+              {!visit && (
+                <button className="line" onClick={() => open("Guests")}>
+                  Edit guests
+                </button>
+              )}
               <button
                 className="primary"
                 disabled={!quote?.available}

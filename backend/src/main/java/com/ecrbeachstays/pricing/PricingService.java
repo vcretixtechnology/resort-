@@ -82,28 +82,33 @@ public class PricingService {
         lines.add(new Quote.Line(stay.mode() == Stay.Mode.DAY ? "Day visit, " + rooms.size() + " room(s)"
                 : (stay.mode() == Stay.Mode.WHOLE ? "Entire property" : rooms.size() + " room(s)") + " x " + nights + " night(s)", stayPrice));
 
-        // Adults fill the included places first; everyone beyond that pays the extra-guest rate, night by night.
-        int extraAdults = 0, extraChildren = 0;
+        // Adults fill the included places first; everyone beyond that pays the extra-guest rate, night by night. A day visit counts once.
+        List<Integer> places = switch (stay.mode()) {
+            case WHOLE -> stay.checkIn().datesUntil(stay.checkOut()).map(d -> guestsOn(rates, d, p.baseGuests())).toList();
+            case ROOMS -> Collections.nCopies(nights, rooms.stream().mapToInt(Property.Room::baseGuests).sum());
+            case DAY -> List.of(p.dayGuests() * rooms.size());
+        };
+        int extraAdults = 0, extraChildren = 0, fuller = 0; // `fuller`: nights with extra guests
         long adultNights = 0, childNights = 0;
-        for (LocalDate d = stay.checkIn(); d.isBefore(stay.checkOut()); d = d.plusDays(1)) {
-            int included = stay.mode() == Stay.Mode.WHOLE ? guestsOn(rates, d, p.baseGuests()) : rooms.stream().mapToInt(Property.Room::baseGuests).sum();
+        for (int included : places) {
             int adults = Math.max(0, stay.adults() - included);
             int children = Math.max(0, stay.children() - Math.max(0, included - stay.adults()));
             extraAdults = Math.max(extraAdults, adults);
             extraChildren = Math.max(extraChildren, children);
             adultNights += adults;
             childNights += children;
+            if (adults + children > 0) fuller++;
         }
         long subtotal = stayPrice;
-        if (extraAdults > 0 && p.extraAdultPrice() > 0) {
-            long amount = p.extraAdultPrice() * adultNights;
-            lines.add(new Quote.Line(extraAdults + " extra adult(s)", amount));
+        if (p.extraAdultPrice() == p.extraChildPrice()) {
+            long amount = p.extraAdultPrice() * (adultNights + childNights);
+            if (amount > 0) lines.add(new Quote.Line(extraLabel(extraAdults + extraChildren, "guest", adultNights + childNights, fuller, nights), amount));
             subtotal += amount;
-        }
-        if (extraChildren > 0 && p.extraChildPrice() > 0) {
-            long amount = p.extraChildPrice() * childNights;
-            lines.add(new Quote.Line(extraChildren + " extra child(ren)", amount));
-            subtotal += amount;
+        } else {
+            long adults = p.extraAdultPrice() * adultNights, children = p.extraChildPrice() * childNights;
+            if (adults > 0) lines.add(new Quote.Line(extraLabel(extraAdults, "adult", adultNights, fuller, nights), adults));
+            if (children > 0) lines.add(new Quote.Line(extraLabel(extraChildren, "child", childNights, fuller, nights), children));
+            subtotal += adults + children;
         }
 
         long addonTotal = 0;
@@ -149,6 +154,13 @@ public class PricingService {
         else advance = Math.max(advance, 100);
         return new Quote(nights, nightly, lines, subtotal, addonTotal, discountTotal, tax, total, advance, p.securityDeposit(),
                 best == null ? null : best.id, best == null ? null : best.name, stay.nonRefundable());
+    }
+
+    /** "3 extra guests x 2 nights"; without the nights for a day visit, or where the nights include different numbers of guests. */
+    private static String extraLabel(int most, String who, long guestNights, int fuller, int nights) {
+        String label = most + " extra " + (most == 1 ? who : who.equals("child") ? "children" : who + "s");
+        if (nights == 0) return label;
+        return guestNights == (long) most * fuller ? label + " x " + fuller + (fuller == 1 ? " night" : " nights") : "Up to " + label + ", night by night";
     }
 
     /** What each single night costs for the entire property, with tax, for the usual number of guests. */
@@ -222,12 +234,13 @@ public class PricingService {
         }
         int capacity = switch (stay.mode()) {
             // The night with the fewest places decides
-            case WHOLE -> stay.checkIn().datesUntil(stay.checkOut()).mapToInt(d -> guestsOn(rates, d, p.maxGuests())).min().orElseThrow();
+            case WHOLE -> stay.checkIn().datesUntil(stay.checkOut()).mapToInt(d -> Math.max(p.maxGuests(), guestsOn(rates, d, 0))).min().orElseThrow();
             case ROOMS -> rooms.stream().mapToInt(Property.Room::capacity).sum();
-            case DAY -> p.dayGuests() * rooms.size();
+            case DAY -> rooms.stream().mapToInt(r -> Math.max(p.dayGuests(), r.capacity())).sum();
         };
         if (stay.guests() > capacity) {
-            throw invalid("OVER_CAPACITY", "This choice fits up to " + capacity + " guests. For a larger group, please contact us.");
+            throw invalid("OVER_CAPACITY", "This choice fits up to " + capacity + " guests. For a larger group, please "
+                    + (stay.mode() == Stay.Mode.WHOLE ? "" : "choose one more room or ") + "contact us.");
         }
     }
 

@@ -90,8 +90,21 @@ const { SITE, API, run, button, signIn, asUser, equal } = require("./lib.cjs");
       has(
         await ask(p, "What is the price of VNCT Villa 28?"),
         "Friday: ₹9,000",
-        "Saturday: ₹10,000, up to 15 guests",
-        "₹1,500",
+        "Saturday: ₹10,000 for 15 guests",
+        "Each extra guest ₹500 a night, up to 20 guests",
+        "₹1,500, each extra guest ₹500, up to 4 guests in a room",
+      );
+      has(
+        await ask(p, "extra person charge at vnct 28"),
+        "each extra guest ₹500 a night",
+        "10 guests included, 15 on Saturday night",
+        "One guest pays the same price.",
+      );
+      has(
+        await ask(p, "18 people at vnct 28"),
+        "18 guests fit in the entire villa here",
+        "every night",
+        "each extra guest ₹500",
       );
       has(await ask(p, "price of white villa"), "White Villa", "₹12,000");
       has(
