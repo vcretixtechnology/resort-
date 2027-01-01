@@ -1,6 +1,6 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { brand, cancelling, list, photo } from "../data";
+import { cancelling, list, photo } from "../data";
 import {
   CalendarDays,
   House,
@@ -1300,8 +1300,8 @@ function Confirmed({ booking }) {
   return (
     <>
       <Notice good>
-        Your stay is confirmed. {brand} has sent the details to{" "}
-        {booking.guestEmail}.
+        Your stay is confirmed. You can find it at any time under Track Your
+        Booking.
       </Notice>
       <BookingSummary booking={booking} />
       <Notice error={error} />
