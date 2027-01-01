@@ -1,4 +1,4 @@
-// Builds the website for the local stack (temporary data, no real login or payments). Run `npm run build` again afterwards.
+//<meta name="google-site-verification" content="ik-WvnrbMpQRFpLmNLAI7aNuF6p55ppVibuYYaJmwWQ" />
 import { spawnSync } from "node:child_process";
 const { status } = spawnSync("npx next build --webpack", {
   shell: true,
