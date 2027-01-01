@@ -173,6 +173,8 @@ class DayVisitTest extends ApiTest {
     @Test
     void aVisitFromPaymentToCheckOut() {
         Villa v = open(2);
+        // The visit is today, and this test also runs in the evening, when the usual hours are over
+        db.update("update ecr.properties set day_until = '23:59' where id = :p", "p", v.id());
         UUID guest = UUID.randomUUID();
         String id = visitBy(v, 0, today, guest).ok().str("id");
         Res paid = pay(id, false, guest);
