@@ -351,7 +351,7 @@ figcaption {
   border-top: var(--edge) solid var(--white);
   padding-top: 18px;
 }
-.words h3 {
+.words :is(h2, h3) {
   margin-bottom: 12px;
   color: var(--accent);
   font-size: clamp(24px, 1.65vw, 36px);
@@ -396,6 +396,18 @@ figcaption {
 }
 #location h2 {
   margin-bottom: 24px;
+}
+#location p {
+  max-width: 62ch;
+  margin-top: 22px;
+  font-size: 18px;
+}
+#location p a {
+  border-bottom: 2px solid var(--accent);
+}
+.places a:hover,
+#location p a:hover {
+  color: var(--accent);
 }
 .words ul {
   margin: -10px 0 0;
@@ -683,6 +695,36 @@ figcaption {
 .others a:hover .plate {
   background: var(--coral);
 }
+/* The page of a place on ECR (Area.jsx) */
+.area h1 {
+  font-size: clamp(36px, min(6vw, 11svh), 130px);
+}
+.area .words:not(.house *) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px 2.2vw;
+}
+.area .asked {
+  margin-top: 40px;
+}
+.asked h3 {
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.area .others {
+  grid-template-columns: repeat(var(--many), minmax(0, 1fr));
+}
+.plate small {
+  display: block;
+  font: 600 16px / 1.4 var(--sans);
+  letter-spacing: 0;
+}
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 48px;
+  margin-top: 36px;
+}
 .contact {
   display: grid;
   grid-template-columns: 1fr 42%;
@@ -914,6 +956,20 @@ figcaption {
   }
   .contact {
     grid-template-columns: 1fr;
+  }
+  .area .headline h1 {
+    font-size: clamp(36px, 10.5vw, 90px);
+  }
+  .area .words:not(.house *) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+  .area .others {
+    grid-template-columns: 1fr 1fr;
+  }
+  .area .others a:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    aspect-ratio: 4 / 3;
   }
 }
 @media (max-width: 560px) {

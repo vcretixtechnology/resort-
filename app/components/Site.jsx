@@ -42,6 +42,7 @@ const Admin = dynamic(() => import("./Admin"));
 const Guide = dynamic(() => import("./Guide"));
 const Gallery = dynamic(() => import("./Gallery"));
 const About = dynamic(() => import("./About"));
+const Area = dynamic(() => import("./Area"));
 const Policy = dynamic(() => import("./Policies"));
 const Chat = dynamic(() => import("./Chat"), { ssr: false });
 const links = [
@@ -53,16 +54,17 @@ const links = [
   ["Track Your Booking", "/account", CalendarCheck],
 ];
 
-export default function Site({ route }) {
+/** `area` is the place of this page, or of the villa on it (areas.js). */
+export default function Site({ route, area }) {
   if (route === "admin") return <Admin />;
   return (
     <>
-      {route === "account" ? <Account /> : <Pages route={route} />}
+      {route === "account" ? <Account /> : <Pages route={route} area={area} />}
       <Chat />
     </>
   );
 }
-function Pages({ route }) {
+function Pages({ route, area }) {
   const current = list.find((v) => route === "villas/" + v.slug),
     contact = route === "contact";
   const [step, open] = useState(""),
@@ -98,7 +100,7 @@ function Pages({ route }) {
   return (
     <>
       <header
-        className={!route || current || route === "about" ? "over" : undefined}
+        className={!route || area || route === "about" ? "over" : undefined}
       >
         <Logo />
         <nav>{nav}</nav>
@@ -133,6 +135,12 @@ function Pages({ route }) {
             <section id="location">
               <h2>Location</h2>
               <Place of={current} />
+              <p>
+                {current.name}
+                {current.also && `, also known as ${current.also},`} is in{" "}
+                {current.place} on the East Coast Road (ECR), south of Chennai.{" "}
+                <a href={"/" + area.slug}>{area.title}</a>
+              </p>
             </section>
             <section id="rooms">
               <h2>Take a look around {current.name}</h2>
@@ -150,7 +158,11 @@ function Pages({ route }) {
               <div className="album">
                 {current.photos.slice(1).map((x) => (
                   <figure key={x[0]}>
-                    <Photo of={x} sizes="(max-width: 700px) 92vw, 31vw" />
+                    <Photo
+                      of={x}
+                      alt={x[1] + ", " + current.name}
+                      sizes="(max-width: 700px) 92vw, 31vw"
+                    />
                     <figcaption>{x[1]}</figcaption>
                   </figure>
                 ))}
@@ -175,6 +187,13 @@ function Pages({ route }) {
               </div>
             </section>
           </>
+        ) : area ? (
+          <Area
+            of={area}
+            prices={prices}
+            book={booking.book}
+            home={content.home}
+          />
         ) : route === "gallery" ? (
           <Gallery />
         ) : route === "about" ? (
@@ -208,7 +227,11 @@ function Pages({ route }) {
                   <h1>
                     <Rising>{brand}</Rising>
                   </h1>
-                  <p className="places">ECR, Kovalam and Nemmeli</p>
+                  <p className="places">
+                    <a href="/resorts-in-ecr-chennai">ECR</a>,{" "}
+                    <a href="/resorts-in-kovalam">Kovalam</a> and{" "}
+                    <a href="/villas-in-nemmeli">Nemmeli</a>
+                  </p>
                 </div>
                 {booking.panel}
               </div>

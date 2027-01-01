@@ -13,6 +13,7 @@
     "test:films": "node tests/films.cjs",
     "test:gallery": "node tests/gallery.cjs",
     "check:media": "node scripts/check-media.mjs",
+    "check:search": "node scripts/check-search.mjs",
     "prepare:media": "node scripts/prepare-media.mjs",
     "dev": "node server.js --dev",
     "build": "next build --webpack",

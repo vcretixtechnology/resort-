@@ -14,6 +14,7 @@ jobs:
       - run: npx prettier --check app tests "scripts/*.mjs" cloudflare README.md
       - run: npm run check:media
       - run: npm run build:cloudflare
+      - run: npm run check:search
       - run: npx --yes wrangler@4.177.0 deploy --dry-run
       - run: npm audit --omit=dev --audit-level=high
 

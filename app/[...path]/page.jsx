@@ -1,30 +1,19 @@
 import Site from "../components/Site";
-import { routes, list, brand, origin } from "../data";
+import { Facts, metadataOf } from "../lib/seo";
+import { areaFor, pages } from "../areas";
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return routes.map((r) => ({ path: r.split("/") }));
+  return pages.map((r) => ({ path: r.split("/") }));
 }
 export async function generateMetadata({ params }) {
-  const { path } = await params,
-    v = list.find((x) => x.slug === path[1]),
-    name =
-      {
-        about: "about us",
-        cancellation: "cancellation policy",
-        privacy: "privacy policy",
-        terms: "terms and conditions",
-      }[path[0]] || path[0],
-    title = (v?.name || name[0].toUpperCase() + name.slice(1)) + " | " + brand;
-  return {
-    title,
-    description: v?.story || title,
-    robots: { index: !["admin", "account"].includes(path[0]) },
-    alternates: {
-      canonical: origin ? origin + "/" + path.join("/") : undefined,
-    },
-    openGraph: { title, type: "website" },
-  };
+  return metadataOf((await params).path.join("/"));
 }
 export default async function Page({ params }) {
-  return <Site route={(await params).path.join("/")} />;
+  const path = (await params).path.join("/");
+  return (
+    <>
+      <Facts path={path} />
+      <Site route={path} area={areaFor(path)} />
+    </>
+  );
 }

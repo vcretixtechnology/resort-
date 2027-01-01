@@ -29,12 +29,15 @@ Open [localhost on port 3000](http://localhost:3000). Install dependencies once 
 | `app/lib/`                                          | Backend calls, sign-in, Razorpay, dates and money                                                                                                           |
 | `app/styles/`                                       | `base.css` (colours, type, booking, forms), `connected.css` (account, admin), `villas.css` (the design), `admin.css` (the black, white and red admin panel) |
 | `app/data.js`                                       | The seven villas: names, photos and room clips with captions, features, stories, routes                                                                     |
+| `app/areas.js`                                      | The pages for places on ECR (Kovalam, Nemmeli, Mahabalipuram …): their words, questions and villas                                                          |
+| `app/lib/seo.jsx`                                   | Title, description, share picture and business data of every page, as Google reads them                                                                     |
 | `app/film.json`                                     | The owner's opening film with its cuts, and the shots of the wide villa films; read by `scripts/make_film.py` and the page                                  |
 | `home video/`                                       | The owner's opening film as delivered; not in Git                                                                                                           |
 | `public/media/`                                     | Photos (WebP), villa films, room clips and the two opening films (MP4)                                                                                      |
 | `ui/`                                               | The owner's original photos and clips, source of all photos and films; not in Git                                                                           |
 | `all-videos/`                                       | The owner's collected home page clips and walkthroughs, source of the wide villa films; not in Git                                                          |
 | `scripts/`                                          | Media source map, web conversion and path verification                                                                                                      |
+| `scripts/make_share.py`                             | Makes `public/share/` (pictures of shared links) and `app/favicon.ico` from the photos and the logo                                                         |
 | `tests/`                                            | Browser tests for booking, accounts, admin, the chat, films, the gallery and page widths                                                                    |
 | `backend/src/`                                      | Java API, database migrations and backend tests                                                                                                             |
 | `archive/`                                          | Earlier versions; `design-until-2026-12-28/` is the whole design before this one                                                                            |
@@ -101,6 +104,8 @@ A villa's own page (photos, story, place and its Google Maps link) is built from
 Set `NEXT_PUBLIC_SITE_URL` to the production origin before building for a domain. From the project root run `npm run build`, then `npm start`. Visit [the production preview](http://localhost:4173). The `PORT` variable changes its port.
 
 The preview server's `/api/health` covers the static server only.
+
+After a build, `npm run check:search` reads all pages like a search engine: own title and description, one heading, share picture, sitemap, no dead links.
 
 The website goes online through Cloudflare after every push to `main`: see [the Cloudflare guide](cloudflare/README.md).
 

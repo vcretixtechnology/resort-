@@ -5,7 +5,6 @@ import "./styles/villas.css";
 import "./styles/gallery.css";
 import "./styles/chat.css";
 import "./styles/admin.css";
-import { brand, origin } from "./data";
 // Loaded before anything else, with stand-ins of the same width, so nothing moves when they arrive
 // Fraunces stands in for Canela and Inter Tight for Neue Haas Grotesk until their web licences are bought
 const display = localFont({
@@ -51,20 +50,7 @@ export default function Layout({ children }) {
           }}
         />
       </head>
-      <body>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Organization",
-              name: brand,
-              url: origin,
-            }),
-          }}
-        />
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

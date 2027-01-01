@@ -10,6 +10,8 @@ const { SITE, run, button, title, signIn, equal } = require("./lib.cjs");
     "villas",
     "villas/white-villa",
     "villas/vnct-28",
+    "resorts-in-ecr-chennai",
+    "resorts-in-kovalam",
     "gallery",
     "about",
     "contact",

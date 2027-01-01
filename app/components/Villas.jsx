@@ -329,11 +329,19 @@ function House({ villa: v, price, side, book }) {
         <Clip of={filmOf(v)} />
       </a>
       <figure className="one">
-        <Photo of={one} sizes="(max-width: 900px) 48vw, 26vw" />
+        <Photo
+          of={one}
+          alt={one[1] + ", " + v.name}
+          sizes="(max-width: 900px) 48vw, 26vw"
+        />
         <figcaption>{one[1]}</figcaption>
       </figure>
       <figure className="two">
-        <Photo of={two} sizes="(max-width: 900px) 48vw, 26vw" />
+        <Photo
+          of={two}
+          alt={two[1] + ", " + v.name}
+          sizes="(max-width: 900px) 48vw, 26vw"
+        />
         <figcaption>{two[1]}</figcaption>
       </figure>
       <div className="words">
@@ -382,10 +390,10 @@ export const Welcome = ({ title: Title, children }) => (
   </Arriving>
 );
 
-export function Villas({ prices, book, home }) {
+export function Villas({ of = list, prices, book, home }) {
   return (
     <div id="villas">
-      {list.map((v, i) => (
+      {of.map((v, i) => (
         <House
           key={v.slug}
           villa={inOwnWords(v, home)}

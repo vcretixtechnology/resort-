@@ -22,10 +22,11 @@ const together = {
  * Photos are [name, caption]; the first one is the front of the house. Every villa has its own looping film
  * (media/<slug>/film.mp4), and `rooms` are the looping clips on its page, [name, caption, part to show]. The files are
  * made from the originals by scripts/prepare-media.mjs (photos) and scripts/make_clips.py (films and clips).
- * `place` and `map` say where the house is, and `bedrooms` are the gallery photos of Bedroom 1, 2, 3 …, for the villas that let single rooms.
+ * `also` is another name that guests know and search for. `place` and `map` say where the house is, and `bedrooms` are the gallery photos of Bedroom 1, 2, 3 …, for the villas that let single rooms.
  */
-const vnct = (name, number, outside, ...rooms) => ({
+const vnct = (name, number, also, outside, ...rooms) => ({
   name,
+  also,
   slug: "vnct-" + number,
   ...together,
   // The inside photos show both VNCT houses; the outside photos show the house number on the gate
@@ -192,10 +193,13 @@ export const list = [
     story:
       "Grey stone and timber at the gate, and a pool on the roof that looks out over open fields.",
   },
-  vnct("VNCT Villa 28", 28, [["vnct-28/front", "The entrance of house 28"]]),
+  vnct("VNCT Villa 28", 28, "VN City 28", [
+    ["vnct-28/front", "The entrance of house 28"],
+  ]),
   vnct(
     "Row Villa 35",
     35,
+    "Row View",
     [
       ["vnct-35/front", "The gate of house 35"],
       ["vnct-35/balcony", "Glass balcony"],
