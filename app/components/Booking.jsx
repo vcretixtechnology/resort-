@@ -30,6 +30,7 @@ import {
 } from "../lib/format";
 import {
   extraGuests,
+  guestsIncluded,
   loadNights,
   nightOf,
   openVillas,
@@ -824,9 +825,10 @@ export function useBooking(initial, step, open) {
               <p>
                 {p.wholeBookingEnabled && (
                   <>
-                    The entire villa is for {plural(included, "guest")}
-                    {stayNights.length > 0 && " on these nights"}, and one guest
-                    pays the same price.{" "}
+                    {stayNights.length
+                      ? `The entire villa is for ${plural(included, "guest")} on these nights. `
+                      : `Entire villa: ${guestsIncluded(p)}. `}
+                    One guest pays the same price.{" "}
                     {extra &&
                       limit > included &&
                       `Each extra guest costs ${extra} a night. `}
